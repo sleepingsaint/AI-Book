@@ -18,12 +18,16 @@ export default function Rail({ sources, selected, onSelect }: Props) {
         </View>
       </RailItem>
 
-      {SECTIONS.map(({ category, label }) => {
+      {SECTIONS.map(({ category, label, name }) => {
         const members = sources.filter((source) => source.category === category);
         if (members.length === 0) return null;
         return (
           <View key={category ?? "other"} style={styles.section}>
-            <Text style={styles.sectionLabel}>{label.toUpperCase()}</Text>
+            <View style={styles.sectionBar} accessibilityRole="header" accessibilityLabel={name}>
+              <Text style={styles.sectionLabel} numberOfLines={1} adjustsFontSizeToFit>
+                {label.toUpperCase()}
+              </Text>
+            </View>
             {members.map((source) => (
               <RailItem key={source.handle} label={source.name} active={selected === source.handle} onPress={() => onSelect(source.handle)}>
                 <SourceIcon source={source} size={44} />
@@ -64,8 +68,9 @@ function RailItem({
 const styles = StyleSheet.create({
   rail: { width: 68, flexGrow: 0, backgroundColor: colors.rail },
   content: { paddingVertical: 10, gap: 8 },
-  section: { gap: 8 },
-  sectionLabel: { marginTop: 6, textAlign: "center", fontSize: 9, fontWeight: "700", letterSpacing: 0.5, color: colors.muted },
+  section: { gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.panel },
+  sectionBar: { marginHorizontal: 6, paddingVertical: 4, borderRadius: 6, backgroundColor: colors.panel },
+  sectionLabel: { textAlign: "center", fontSize: 10, fontWeight: "700", letterSpacing: 0.3, color: colors.text },
   item: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
   pill: {
     position: "absolute",

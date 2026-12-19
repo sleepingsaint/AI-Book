@@ -84,6 +84,8 @@ digraph tasks {
   T10_9 [label="T10.9: Search position setting", fillcolor="#b7e4c7"];
   T10_10 [label="T10.10: Example searches", fillcolor="#b7e4c7"];
   T10_11 [label="T10.11: Swipe to sources grid", fillcolor="#b7e4c7"];
+  T10_12 [label="T10.12: Rail section labels", fillcolor="#b7e4c7"];
+  T10_13 [label="T10.13: App name and icon", fillcolor="#b7e4c7"];
 
   T11 [label="T11: Hosting & deployment"];
   T12 [label="T12: Docs", fillcolor="#b7e4c7"];
@@ -98,7 +100,7 @@ digraph tasks {
   T7 -> T7_1; T7 -> T7_2; T7 -> T7_3; T7 -> T7_4; T7 -> T7_5; T7 -> T7_6; T7 -> T7_7; T7_7 -> T7_7_1; T7_7 -> T7_7_2; T7_7 -> T7_7_3; T7_4 -> T7_7_2 [style=dashed]; T7_7_2 -> T11 [style=dashed]; T7_4 -> T7_5 [style=dashed]; T7_4 -> T7_6 [style=dashed];
   T8 -> T8_1; T8 -> T8_2;
   T9 -> T9_1; T9 -> T9_2; T9 -> T9_3; T9 -> T9_4;
-  T10 -> T10_1; T10 -> T10_2; T10 -> T10_3; T10 -> T10_4; T10 -> T10_5; T10 -> T10_6; T10 -> T10_7; T10 -> T10_8; T10 -> T10_9; T10 -> T10_10; T10 -> T10_11; T3_9 -> T10_6 [style=dashed];
+  T10 -> T10_1; T10 -> T10_2; T10 -> T10_3; T10 -> T10_4; T10 -> T10_5; T10 -> T10_6; T10 -> T10_7; T10 -> T10_8; T10 -> T10_9; T10 -> T10_10; T10 -> T10_11; T10 -> T10_12; T10 -> T10_13; T3_9 -> T10_6 [style=dashed];
 
   edge [style=dashed, color="#888888"];
   T2_1 -> T2_2;

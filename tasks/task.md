@@ -74,6 +74,8 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T10.9: Setting "Search position": Top bar (🔍 icon) or Bottom bar (a Search tab, default); one shared search view behind both — done
   - [x] T10.10: Example searches on the empty Search screen, as tappable chips — done
   - [x] T10.11: Swipe right on the Blogs tab (rail or post list) to expand the rail into a full-page grid of sources (icons with names, grouped by section); tapping one opens it and collapses the grid, swiping left or ✕ closes it — done
+  - [x] T10.12: Rail section labels in the app: a labelled bar (like the website's T6.11) and a divider between sections, sized for the 68 px rail — done
+  - [x] T10.13: App name and icon: title and home-screen name "AI Book" (no dash); an icon (white open book with an AI sparkle on blurple), drawn by `mobile/scripts/make_icons.py` into every icon file Expo uses (iOS, Android adaptive + monochrome, favicon) — done
 - [ ] T11: Hosting and deployment (Postgres, ingest worker, API) — todo. The worker must run under a supervisor that restarts it. Once the worker is hosted, T1 (v1 pipeline) is retired.
 - [x] T12: Docs (`docs/`): the platform idea, how readers and blog owners/labs contribute, and the rules for processing posts and building embeddings for semantic search — done
 
@@ -119,6 +121,7 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
 - 2026-12-19 T10.11: the grid slides in from the left over the Blogs area (220 ms, Animated with the native driver) and slides back out on close. The rail and post list stay mounted underneath, so the list keeps its scroll position.
 - 2026-12-19 T10.11: the swipe is caught anywhere on the Blogs area (rail and post list), not just the 68 px rail: on the rail alone it was hard to hit, and a slightly diagonal start let the rail's scroll view take the touch. Once a swipe is recognised, scrolling can't take it back.
 - 2026-12-19 T10.11: the swipe uses React Native's own PanResponder and LayoutAnimation, not a gesture library, so it runs in Expo Go without a development build. It only claims clearly horizontal moves, so the rail's vertical scrolling keeps working.
+- 2026-12-19 T10.13: the app icon is drawn by a script instead of a hand-made image file, so it can be re-rendered at any size and tweaked in code. The app keeps its top bar; only the dash goes from the title.
 
 ## Current focus
 Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.

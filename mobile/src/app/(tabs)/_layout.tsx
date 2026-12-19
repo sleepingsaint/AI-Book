@@ -34,7 +34,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: "AI-Book", tabBarLabel: "Blogs", tabBarIcon: (props) => <TabIcon name="newspaper-outline" {...props} /> }}
+        options={{ title: "AI Book", tabBarLabel: "Blogs", tabBarIcon: (props) => <TabIcon name="newspaper-outline" {...props} /> }}
       />
       <Tabs.Screen name="topics" options={{ title: "Topics", tabBarIcon: (props) => <TabIcon name="pricetags-outline" {...props} /> }} />
       <Tabs.Screen
