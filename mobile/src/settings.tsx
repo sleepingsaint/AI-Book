@@ -5,9 +5,10 @@ const KEY = "settings";
 
 interface Settings {
   showDescriptions: boolean;
+  searchPosition: "top" | "bottom";
 }
 
-const DEFAULTS: Settings = { showDescriptions: true };
+const DEFAULTS: Settings = { showDescriptions: true, searchPosition: "bottom" };
 
 const SettingsContext = createContext<{ settings: Settings; update: (change: Partial<Settings>) => void }>({
   settings: DEFAULTS,

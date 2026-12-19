@@ -36,9 +36,25 @@ export default function Rail({ sources, selected, onSelect }: Props) {
   );
 }
 
-function RailItem({ label, active, onPress, children }: { label: string; active: boolean; onPress: () => void; children: React.ReactNode }) {
+function RailItem({
+  label,
+  active,
+  onPress,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} style={styles.item}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
+      style={styles.item}
+    >
       <View style={[styles.pill, active && styles.pillActive]} />
       {children}
     </Pressable>
@@ -51,7 +67,15 @@ const styles = StyleSheet.create({
   section: { gap: 8 },
   sectionLabel: { marginTop: 6, textAlign: "center", fontSize: 9, fontWeight: "700", letterSpacing: 0.5, color: colors.muted },
   item: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  pill: { position: "absolute", left: 0, width: 4, height: 0, borderTopRightRadius: 4, borderBottomRightRadius: 4, backgroundColor: colors.bright },
+  pill: {
+    position: "absolute",
+    left: 0,
+    width: 4,
+    height: 0,
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 4,
+    backgroundColor: colors.bright,
+  },
   pillActive: { height: 36 },
   home: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
   activeShape: { borderRadius: 14 },

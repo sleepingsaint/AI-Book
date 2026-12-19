@@ -17,6 +17,7 @@ export default function Layout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="post/[id]" options={{ title: "" }} />
         <Stack.Screen name="topic/[slug]" options={{ title: "" }} />
+        <Stack.Screen name="search" options={{ title: "Search" }} />
       </Stack>
     </SettingsProvider>
   );

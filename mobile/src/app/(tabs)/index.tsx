@@ -1,21 +1,79 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { fetchPosts, fetchSources, searchPosts, type Page, type Post, type Source } from "../../api";
+import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  Easing,
+  FlatList,
+  PanResponder,
+  StyleSheet,
+  Text,
+  View,
+  type PanResponderGestureState,
+} from "react-native";
+import { fetchPosts, fetchSources, type Post, type Source } from "../../api";
 import PostRow from "../../components/PostRow";
 import Rail from "../../components/Rail";
+import SourceGrid from "../../components/SourceGrid";
 import { colors } from "../../theme";
+
+// Only clearly sideways moves count as a swipe, so the rail, list and grid still scroll vertically.
+const sideways = ({ dx, dy }: PanResponderGestureState) => Math.abs(dx) > 10 && Math.abs(dx) > 1.5 * Math.abs(dy);
+// On release the grid opens (or closes) if it was dragged this share of the screen, or flicked faster than FLICK.
+const SNAP_SHARE = 0.3;
+const FLICK = 0.5;
+const SLIDE_MS = 220;
+const screenWidth = () => Dimensions.get("window").width;
 
 export default function Blogs() {
   const [sources, setSources] = useState<Source[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
   const [posts, setPosts] = useState<Post[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const viewRef = useRef({ selected, query });
+  const selectedRef = useRef(selected);
+  const [gridOpen, setGridOpen] = useState(false);
+  const [slide] = useState(() => new Animated.Value(0));
+  // The grid's offset follows the finger while dragging; settle finishes the move from wherever it was let go.
+  const settle = (open: boolean) =>
+    Animated.timing(slide, {
+      toValue: open ? 0 : -screenWidth(),
+      duration: SLIDE_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => !open && setGridOpen(false));
+  const showGrid = (open: boolean) => {
+    if (open) {
+      slide.setValue(-screenWidth());
+      setGridOpen(true);
+    }
+    settle(open);
+  };
+  const [openSwipe] = useState(() => {
+    const release = (_: unknown, { dx, vx }: PanResponderGestureState) => settle(dx > screenWidth() * SNAP_SHARE || vx > FLICK);
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, gesture) => gesture.dx > 0 && sideways(gesture),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        slide.setValue(-screenWidth());
+        setGridOpen(true);
+      },
+      onPanResponderMove: (_, { dx }) => slide.setValue(Math.min(0, -screenWidth() + Math.max(0, dx))),
+      onPanResponderRelease: release,
+      onPanResponderTerminate: release,
+    });
+  });
+  const [closeSwipe] = useState(() => {
+    const release = (_: unknown, { dx, vx }: PanResponderGestureState) => settle(!(-dx > screenWidth() * SNAP_SHARE || vx < -FLICK));
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, gesture) => gesture.dx < 0 && sideways(gesture),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_, { dx }) => slide.setValue(Math.max(-screenWidth(), Math.min(0, dx))),
+      onPanResponderRelease: release,
+      onPanResponderTerminate: release,
+    });
+  });
 
   useEffect(() => {
     fetchSources()
@@ -24,36 +82,34 @@ export default function Blogs() {
   }, []);
 
   const load = useCallback(() => {
-    viewRef.current = { selected, query };
-    const request: Promise<Page<Post>> = query ? searchPosts(query, null) : fetchPosts(selected, null);
-    request
+    selectedRef.current = selected;
+    fetchPosts(selected, null)
       .then((page) => {
-        if (viewRef.current.selected !== selected || viewRef.current.query !== query) return;
+        if (selectedRef.current !== selected) return;
         setPosts(page.items);
         setNext(page.next);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [selected, query]);
+  }, [selected]);
 
   useEffect(load, [load]);
 
-  const show = (handle: string | null, search: string) => {
-    if (handle === selected && search === query) return;
+  const show = (handle: string | null) => {
+    if (handle === selected) return;
     setPosts([]);
     setLoading(true);
     setError(null);
     setSelected(handle);
-    setQuery(search);
   };
 
   const loadMore = () => {
     if (!next || loading) return;
-    const view = { selected, query };
+    const view = selected;
     setLoading(true);
     fetchPosts(selected, next)
       .then((page) => {
-        if (viewRef.current.selected !== view.selected || viewRef.current.query !== view.query) return;
+        if (selectedRef.current !== view) return;
         setPosts((shown) => [...shown, ...page.items]);
         setNext(page.next);
       })
@@ -62,55 +118,26 @@ export default function Blogs() {
   };
 
   const sourcesByHandle = useMemo(() => new Map(sources.map((s) => [s.handle, s])), [sources]);
-  const source = selected && !query ? sourcesByHandle.get(selected) : undefined;
-
-  const clearSearch = () => {
-    setDraft("");
-    show(selected, "");
-  };
+  const source = selected ? sourcesByHandle.get(selected) : undefined;
 
   return (
     <View style={styles.screen}>
-      <View style={styles.searchBar}>
-        <Ionicons name="search" size={16} color={colors.muted} />
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          onSubmitEditing={() => show(selected, draft.trim())}
-          placeholder="Search all blogs"
-          placeholderTextColor={colors.faint}
-          returnKeyType="search"
-          maxLength={200}
-          style={styles.searchInput}
-        />
-        {draft || query ? (
-          <Pressable onPress={clearSearch} accessibilityLabel="Clear search" hitSlop={10}>
-            <Ionicons name="close-circle" size={18} color={colors.muted} />
-          </Pressable>
-        ) : null}
-      </View>
-
-      <View style={styles.body}>
-        <Rail
-          sources={sources}
-          selected={query ? undefined : selected}
-          onSelect={(handle) => {
-            setDraft("");
-            show(handle, "");
-          }}
-        />
+      <View style={styles.body} {...openSwipe.panHandlers}>
+        <Rail sources={sources} selected={selected} onSelect={show} />
         <View style={styles.panel}>
-          <View style={styles.header}>
-            <Text style={styles.title} numberOfLines={1}>
-              {query ? `Results for “${query}”` : source ? source.name : "All blogs"}
-              {source?.verified ? "  ✓" : ""}
-            </Text>
-            {source?.description ? (
-              <Text style={styles.description} numberOfLines={2}>
-                {source.description}
+          {source ? (
+            <View style={styles.header}>
+              <Text style={styles.title} numberOfLines={1}>
+                {source.name}
+                {source.verified ? "  ✓" : ""}
               </Text>
-            ) : null}
-          </View>
+              {source.description ? (
+                <Text style={styles.description} numberOfLines={2}>
+                  {source.description}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
 
           {error ? <Text style={styles.error}>Could not reach the API: {error}</Text> : null}
 
@@ -124,9 +151,7 @@ export default function Blogs() {
               setLoading(true);
               load();
             }}
-            ListEmptyComponent={
-              loading ? undefined : <Text style={styles.empty}>{query ? "Nothing matches that search." : "No posts yet."}</Text>
-            }
+            ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>No posts yet.</Text>}
             ListFooterComponent={
               loading && posts.length > 0 ? <ActivityIndicator color={colors.muted} style={styles.spinner} /> : undefined
             }
@@ -134,22 +159,25 @@ export default function Blogs() {
           />
         </View>
       </View>
+      {gridOpen ? (
+        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: slide }] }]} {...closeSwipe.panHandlers}>
+          <SourceGrid
+            sources={sources}
+            selected={selected}
+            onSelect={(handle) => {
+              show(handle);
+              showGrid(false);
+            }}
+            onClose={() => showGrid(false)}
+          />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.rail },
-  searchBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    margin: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: colors.chat,
-  },
-  searchInput: { flex: 1, paddingVertical: 9, color: colors.text, fontSize: 15 },
   body: { flex: 1, flexDirection: "row" },
   panel: { flex: 1, backgroundColor: colors.panel },
   header: { padding: 12, gap: 6, borderBottomWidth: 1, borderBottomColor: colors.rail },

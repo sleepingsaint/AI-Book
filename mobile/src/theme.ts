@@ -14,10 +14,10 @@ export const colors = {
 };
 
 export const SECTIONS = [
-  { category: "lab", label: "Labs" },
-  { category: "academia", label: "Acad" },
-  { category: "people", label: "People" },
-  { category: "engineering", label: "Eng" },
-  { category: "news", label: "News" },
-  { category: null, label: "Other" },
+  { category: "lab", label: "Labs", name: "Labs" },
+  { category: "academia", label: "Acad", name: "Academia" },
+  { category: "people", label: "People", name: "People" },
+  { category: "engineering", label: "Eng", name: "Engineering" },
+  { category: "news", label: "News", name: "News & tutorials" },
+  { category: null, label: "Other", name: "Other" },
 ];

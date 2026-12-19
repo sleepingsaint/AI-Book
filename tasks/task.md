@@ -70,6 +70,10 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T10.5: Global search bar on the home screen — done
   - [x] T10.6: Post descriptions in the list, with a Settings switch to hide them — done
   - [x] T10.7: Bottom tab bar: Blogs / Topics / Settings — done
+  - [x] T10.8: Search icon in the top bar of every tab, opening a Search screen (all blogs); the search box leaves the Blogs tab — done
+  - [x] T10.9: Setting "Search position": Top bar (🔍 icon) or Bottom bar (a Search tab, default); one shared search view behind both — done
+  - [x] T10.10: Example searches on the empty Search screen, as tappable chips — done
+  - [x] T10.11: Swipe right on the Blogs tab (rail or post list) to expand the rail into a full-page grid of sources (icons with names, grouped by section); tapping one opens it and collapses the grid, swiping left or ✕ closes it — done
 - [ ] T11: Hosting and deployment (Postgres, ingest worker, API) — todo. The worker must run under a supervisor that restarts it. Once the worker is hosted, T1 (v1 pipeline) is retired.
 - [x] T12: Docs (`docs/`): the platform idea, how readers and blog owners/labs contribute, and the rules for processing posts and building embeddings for semantic search — done
 
@@ -107,6 +111,14 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
 - 2026-12-19 T6.11: blogs are the site's default view, so their URLs drop the /blogs prefix (#/openai instead of #/blogs/openai). In return the API refuses the handles topics, posts and submit, which would collide with those paths. Rail section headings became labelled bars with a divider between sections, replacing faint 10 px text.
 - 2026-12-19 T6.12: real paths replace # URLs (cleaner, and what people expect to share). A blog lives under /sources/<handle> (first /blog/, renamed to match /topics and the API's /v0/sources), which also means no handle can collide with /topics or /submit, so T6.11's reserved handles are dropped. Cost: the production host must answer every path with index.html; noted for T11.
 - 2026-12-19 T12: docs live in `docs/` as three pages (idea, contributing, processing and search) and describe what the code does today, with numbers taken from the code. The task files stay the record of why.
+- 2026-12-19 T10.8: app search moves from a box on the Blogs tab to an icon in the top bar that opens its own screen, so it's reachable from every tab (same reasoning as the website's T6.9).
+- 2026-12-19 T10.9: search position is a reader setting (top-bar icon or bottom tab). The bottom tab is the default, as you asked; the top-bar icon keeps the tab bar to three items for those who prefer it. The bottom tab is reached as `/find`, since a tab and the stacked search screen can't share one route name.
+- 2026-12-19 T10.8: the app's Blogs tab drops the "All blogs" heading; a heading (name, ✓, description) only shows when one blog is selected.
+- 2026-12-19 T10.10: the example searches are chosen by running them against the live index and keeping ones whose top 4 results are clearly on topic. Some natural phrasings ("why models make things up", "shrinking model weights to fewer bits") still return weak results and were left out (see T7.4). The list lives in the app and should be re-checked when ranking changes.
+- 2026-12-19 T10.11: the grid follows the finger while dragging and, on release, opens or closes if it was dragged 30% of the screen width or flicked; otherwise it springs back. Taps (✕, picking a source) still use the plain slide.
+- 2026-12-19 T10.11: the grid slides in from the left over the Blogs area (220 ms, Animated with the native driver) and slides back out on close. The rail and post list stay mounted underneath, so the list keeps its scroll position.
+- 2026-12-19 T10.11: the swipe is caught anywhere on the Blogs area (rail and post list), not just the 68 px rail: on the rail alone it was hard to hit, and a slightly diagonal start let the rail's scroll view take the touch. Once a swipe is recognised, scrolling can't take it back.
+- 2026-12-19 T10.11: the swipe uses React Native's own PanResponder and LayoutAnimation, not a gesture library, so it runs in Expo Go without a development build. It only claims clearly horizontal moves, so the rail's vertical scrolling keeps working.
 
 ## Current focus
 Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.
