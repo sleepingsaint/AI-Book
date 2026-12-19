@@ -6,7 +6,7 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 
-from ingest.feeds import (DATABASE_URL, MAX_FAILURES, check_submissions, discover_feed, drop_repeated_summaries, enrich_posts, visit_all_pages, feed_links,
+from ingest.feeds import (DATABASE_URL, MAX_FAILURES, check_submissions, discover_feed, drop_repeated_summaries, enrich_posts, find_icon, visit_all_pages, feed_links,
                           fetch_feed, process_pages, process_source, reject_private_hosts, retry_delay, to_post)
 
 ATOM = b"""<?xml version="1.0" encoding="utf-8"?>
@@ -87,6 +87,29 @@ class DiscoverTest(unittest.TestCase):
             return httpx.Response(404 if request.url.path != "/blog/" else 200, text="<html></html>")
         client = httpx.Client(transport=httpx.MockTransport(handler))
         self.assertEqual(discover_feed(client, "https://blog.example/blog"), "https://blog.example/blog/rss.xml")
+
+
+class FindIconTest(unittest.TestCase):
+    def test_keeps_the_largest_icon_that_loads(self):
+        png = lambda size: b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + size.to_bytes(4, "big") * 2
+        pages = {
+            "/blog/": '<link rel="apple-touch-icon" href="/missing.png"><link rel="icon" href="/small.png">',
+            "/": '<link rel="icon" sizes="180x180" href="/big.png">',
+        }
+        files = {"/small.png": png(16), "/big.png": png(180), "/favicon.ico": png(32)}
+
+        def handler(request):
+            path = request.url.path
+            if path in pages:
+                return httpx.Response(200, html=pages[path])
+            return httpx.Response(200, content=files[path]) if path in files else httpx.Response(404, html="not found")
+
+        client = httpx.Client(transport=httpx.MockTransport(handler))
+        self.assertEqual(find_icon(client, "https://blog.example/blog/")[0], "https://blog.example/big.png")
+
+    def test_none_when_nothing_loads(self):
+        client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(404)))
+        self.assertEqual(find_icon(client, "https://blog.example/"), (None, b""))
 
 
 class PrivateHostTest(unittest.TestCase):

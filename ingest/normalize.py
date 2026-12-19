@@ -1,9 +1,13 @@
+import io
 import posixpath
 import re
+import struct
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 from xml.etree import ElementTree
+
+from PIL import Image
 
 SUMMARY_LENGTH = 500
 BODY_WORDS = 400
@@ -125,24 +129,81 @@ class IconLinkParser(HTMLParser):
             self.links.append(attrs)
 
 
-def icon_rank(link):
-    rel = link["rel"].lower().split()
-    if "apple-touch-icon" in rel:
-        return (3, 0)
-    if link.get("type") == "image/svg+xml" or link["href"].lower().endswith(".svg"):
-        return (2, 0)
-    sizes = [int(size.split("x")[0]) for size in (link.get("sizes") or "").lower().split() if "x" in size and size.split("x")[0].isdigit()]
-    return (1, max(sizes, default=0))
-
-
-def page_icon(markup, page_url):
+def page_icons(markup, page_url):
     parser = IconLinkParser()
     parser.feed(markup)
-    if not parser.links:
-        return None
-    icon = urljoin(page_url, max(parser.links, key=icon_rank)["href"])
+    icons = [urljoin(page_url, link["href"]) for link in parser.links]
     # API clients put this straight into <img src>, so only web and inline-image URLs are allowed.
-    return icon if icon.startswith(("https://", "http://", "data:image/")) else None
+    return [icon for icon in icons if icon.startswith(("https://", "http://", "data:image/"))]
+
+
+# SVG favicons are often drawn for a dark or light browser theme, so a large PNG app icon beats them; a tiny favicon doesn't.
+SVG_SIZE = 96
+
+
+ICON_MAX_INSET = 0.25
+
+
+# Share of the side taken by a transparent margin around a filled tile (Amazon Science: a dark rounded square inside a
+# clear border). Only tiles count: a logo on a clear background also has a margin, but zooming it would clip the logo.
+def icon_inset(data):
+    try:
+        image = Image.open(io.BytesIO(data))
+        image.load()
+    except Exception:
+        return 0
+    alpha = image.convert("RGBA").getchannel("A").point(lambda a: 255 if a > 32 else 0)
+    box = alpha.getbbox()
+    if not box:
+        return 0
+    left, top, right, bottom = box
+    width, height = alpha.size
+    margin = min(left, top, width - right, height - bottom)
+    if margin == 0:
+        return 0
+    outline = []
+    for step in range(20, 81, 5):
+        x = left + (right - left) * step // 100
+        y = top + (bottom - top) * step // 100
+        outline += [(x, top + 1), (x, bottom - 2), (left + 1, y), (right - 2, y)]
+    opaque = sum(alpha.getpixel(point) > 0 for point in outline) / len(outline)
+    # One extra pixel crops the soft anti-aliased edge too; even a 3 px margin on 180 px shows as a ring at rail size.
+    return round(min((margin + 1) / min(width, height), ICON_MAX_INSET), 3) if opaque >= 0.9 else 0
+
+
+# The smaller side in pixels (best frame of an .ico), SVG_SIZE for SVG, None when the bytes aren't an image.
+def image_size(data):
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        width, height = struct.unpack(">II", data[16:24])
+        return min(width, height)
+    if data[:4] == b"\x00\x00\x01\x00" and len(data) >= 6:
+        count = struct.unpack("<H", data[4:6])[0]
+        entries = [data[6 + 16 * i: 8 + 16 * i] for i in range(count) if len(data) >= 8 + 16 * i]
+        return max((min(w or 256, h or 256) for w, h in entries), default=None)
+    if data[:4] == b"GIF8" and len(data) >= 10:
+        return min(struct.unpack("<HH", data[6:10]))
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
+        chunk = data[12:16]
+        if chunk == b"VP8 ":
+            width, height = struct.unpack("<HH", data[26:30])
+            return min(width & 0x3FFF, height & 0x3FFF)
+        if chunk == b"VP8L":
+            bits = int.from_bytes(data[21:25], "little")
+            return min((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+        if chunk == b"VP8X":
+            return min(int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1)
+    if data[:2] == b"\xff\xd8":
+        at = 2
+        while at + 9 <= len(data) and data[at] == 0xFF:
+            marker, length = data[at + 1], struct.unpack(">H", data[at + 2:at + 4])[0]
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                height, width = struct.unpack(">HH", data[at + 5:at + 9])
+                return min(width, height)
+            at += 2 + length
+        return None
+    if b"<svg" in data[:2000].lower():
+        return SVG_SIZE
+    return None
 
 
 def is_content_image(attrs):

@@ -10,6 +10,7 @@ export interface Source {
   site_url: string;
   feed_url: string | null;
   icon_url: string | null;
+  icon_inset: number;
   description: string | null;
   category: string | null;
   verified: boolean;

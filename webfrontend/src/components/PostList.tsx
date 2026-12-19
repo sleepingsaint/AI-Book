@@ -33,7 +33,7 @@ export default function PostList(props: Props) {
         <h1 className="flex min-w-0 items-center gap-1 font-semibold text-white">
           {source && (
             <>
-              <a href="#/blogs" className="shrink-0 font-normal text-[#949ba4] hover:text-white hover:underline">
+              <a href="/" className="shrink-0 font-normal text-[#949ba4] hover:text-white hover:underline">
                 Blogs
               </a>
               <ChevronRight size={14} className="shrink-0 text-[#949ba4]" />

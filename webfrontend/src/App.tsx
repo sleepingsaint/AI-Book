@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchPost, fetchPosts, fetchSources, fetchTopicPosts, fetchTopics, searchPosts, type Post, type Source, type Topic } from "./api";
-import { parseRoute, routeHash, SUBMIT_ROUTE, type Route } from "./routes";
+import { navigate, parseRoute, routeUrl, SUBMIT_ROUTE, useLocation, type Route } from "./routes";
 import NavBar from "./components/NavBar";
 import ServerRail from "./components/ServerRail";
 import PostList from "./components/PostList";
@@ -10,27 +10,15 @@ import TopicGrid from "./components/TopicGrid";
 import TopicPosts from "./components/TopicPosts";
 import SubmitDialog from "./components/SubmitDialog";
 
-function useHash() {
-  const [hash, setHash] = useState(window.location.hash);
-  useEffect(() => {
-    const update = () => setHash(window.location.hash);
-    window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
-  }, []);
-  return hash;
-}
-
-const go = (hash: string) => {
-  window.location.hash = hash;
-};
-
 export default function App() {
-  const hash = useHash();
-  const submitRoute = hash.match(SUBMIT_ROUTE);
+  const location = useLocation();
+  const submitRoute = location.path.match(SUBMIT_ROUTE);
   // The submit dialog opens over whatever page was showing before it.
-  const [pageHash, setPageHash] = useState(submitRoute ? "#/blogs" : hash || "#/blogs");
-  if (!submitRoute && (hash || "#/blogs") !== pageHash) setPageHash(hash || "#/blogs");
-  const route: Route = parseRoute(pageHash);
+  const url = location.path + location.search;
+  const [pageUrl, setPageUrl] = useState(submitRoute ? "/" : url);
+  if (!submitRoute && url !== pageUrl) setPageUrl(url);
+  const [pagePath, pageSearch = ""] = pageUrl.split(/(?=\?)/);
+  const route: Route = parseRoute(pagePath, pageSearch);
   const { section, key, postId, query } = route;
 
   const [sources, setSources] = useState<Source[]>([]);
@@ -101,7 +89,7 @@ export default function App() {
   }, [next, loading, section, query, key, listName]);
 
   const sourcesByHandle = useMemo(() => new Map(sources.map((s) => [s.handle, s])), [sources]);
-  const openPost = (p: Post) => go(routeHash({ ...route, postId: p.id }));
+  const openPost = (p: Post) => navigate(routeUrl({ ...route, postId: p.id }));
 
   return (
     <div className="flex h-screen flex-col bg-[#313338] text-[#dbdee1]">
@@ -110,7 +98,7 @@ export default function App() {
         section={section}
         query={query}
         scope={section === "blogs" && key ? (sourcesByHandle.get(key)?.name ?? key) : null}
-        onSearch={(q) => go(routeHash({ section: "blogs", key: section === "blogs" ? key : null, query: q }))}
+        onSearch={(q) => navigate(routeUrl({ section: "blogs", key: section === "blogs" ? key : null, query: q }))}
       />
       <div className="flex min-h-0 flex-1">
         {section === "topics" ? (
@@ -119,7 +107,7 @@ export default function App() {
           <ServerRail
             sources={sources}
             selected={query ? undefined : key}
-            onSelect={(handle) => go(routeHash({ section: "blogs", key: handle }))}
+            onSelect={(handle) => navigate(routeUrl({ section: "blogs", key: handle }))}
           />
         )}
         {section === "topics" && !key ? (
@@ -141,7 +129,7 @@ export default function App() {
                 posts={posts}
                 loading={loading}
                 query={query}
-                onClearSearch={() => go(routeHash({ section: "blogs", key }))}
+                onClearSearch={() => navigate(routeUrl({ section: "blogs", key }))}
                 hasMore={next !== null}
                 onLoadMore={loadMore}
                 sourcesByHandle={sourcesByHandle}
@@ -156,8 +144,8 @@ export default function App() {
       {submitRoute && (
         <SubmitDialog
           submissionId={submitRoute[1] ?? null}
-          onCreated={(id) => window.location.replace(`#/submit/${id}`)}
-          onClose={() => go(pageHash)}
+          onCreated={(id) => navigate(`/submit/${id}`, true)}
+          onClose={() => navigate(pageUrl)}
         />
       )}
       {error && (

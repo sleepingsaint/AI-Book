@@ -69,7 +69,7 @@ test("lists public sources without internal fields", async () => {
   const handles = body.items.map((s) => s.handle);
   assert.ok(handles.includes("api-test-active"));
   assert.ok(!handles.includes("api-test-pending"));
-  assert.deepEqual(Object.keys(body.items[0]).sort(), ["category", "description", "feed_url", "handle", "icon_url", "name", "site_url", "verified"]);
+  assert.deepEqual(Object.keys(body.items[0]).sort(), ["category", "description", "feed_url", "handle", "icon_inset", "icon_url", "name", "site_url", "verified"]);
 });
 
 test("gets one source by handle, hides pending ones", async () => {

@@ -1,7 +1,11 @@
+import io
+import struct
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from ingest.normalize import (article_text, clean_text, is_image_url, meta_image, meta_summary, page_icon, page_meta, page_post, parse_date, parse_html, shorten,
+from PIL import Image, ImageDraw
+
+from ingest.normalize import (article_text, clean_text, icon_inset, image_size, is_image_url, meta_image, meta_summary, page_icons, page_meta, page_post, parse_date, parse_html, shorten,
                               sitemap_entries, valid_date)
 
 
@@ -49,18 +53,39 @@ class NormalizeTest(unittest.TestCase):
         self.assertIsNone(meta_summary(page_meta("<html></html>")))
 
 
-    def test_page_icon_prefers_touch_icon_then_svg_then_largest(self):
+    def test_page_icons_lists_every_icon_link(self):
         base = "https://blog.example/blog/"
-        small = '<link rel="icon" sizes="16x16" href="/16.png">'
-        large = '<link rel="shortcut icon" sizes="192x192" href="/192.png">'
-        svg = '<link rel="icon" type="image/svg+xml" href="/logo.svg">'
-        touch = '<link rel="apple-touch-icon" href="touch.png">'
-        self.assertEqual(page_icon(small + large, base), "https://blog.example/192.png")
-        self.assertEqual(page_icon(small + large + svg, base), "https://blog.example/logo.svg")
-        self.assertEqual(page_icon(small + svg + touch, base), "https://blog.example/blog/touch.png")
-        self.assertIsNone(page_icon('<link rel="stylesheet" href="/a.css">', base))
-        self.assertIsNone(page_icon('<link rel="icon" href="javascript:alert(1)">', base))
+        links = '<link rel="icon" sizes="16x16" href="/16.png"><link rel="apple-touch-icon" href="touch.png"><link rel="stylesheet" href="/a.css">'
+        self.assertEqual(page_icons(links, base), ["https://blog.example/16.png", "https://blog.example/blog/touch.png"])
+        self.assertEqual(page_icons('<link rel="icon" href="javascript:alert(1)">', base), [])
 
+    def test_icon_inset_only_for_tiles_in_a_clear_margin(self):
+        def png(draw):
+            image = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+            draw(ImageDraw.Draw(image))
+            out = io.BytesIO()
+            image.save(out, "PNG")
+            return out.getvalue()
+
+        tile = png(lambda d: d.rounded_rectangle((5, 5, 94, 94), radius=12, fill=(35, 47, 62, 255)))
+        logo = png(lambda d: d.ellipse((30, 30, 69, 69), outline=(0, 0, 0, 255), width=4))
+        full = png(lambda d: d.rectangle((0, 0, 99, 99), fill=(255, 0, 0, 255)))
+        self.assertEqual(icon_inset(tile), 0.06)
+        self.assertEqual(icon_inset(logo), 0)
+        self.assertEqual(icon_inset(full), 0)
+        self.assertEqual(icon_inset(b"<svg/>"), 0)
+
+    def test_image_size_reads_headers(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 180, 160)
+        ico = b"\x00\x00\x01\x00\x02\x00" + bytes([16, 16]) + bytes(14) + bytes([0, 0]) + bytes(14)
+        gif = b"GIF89a" + struct.pack("<HH", 32, 32)
+        jpeg = b"\xff\xd8" + b"\xff\xe0\x00\x04xx" + b"\xff\xc0\x00\x11\x08" + struct.pack(">HH", 64, 96)
+        self.assertEqual(image_size(png), 160)
+        self.assertEqual(image_size(ico), 256)
+        self.assertEqual(image_size(gif), 32)
+        self.assertEqual(image_size(jpeg), 64)
+        self.assertEqual(image_size(b'<?xml version="1.0"?><svg viewBox="0 0 1 1"/>'), 96)
+        self.assertIsNone(image_size(b"<!DOCTYPE html><html>not found</html>"))
 
     def test_parse_date_formats(self):
         utc = timezone.utc

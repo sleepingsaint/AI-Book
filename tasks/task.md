@@ -20,6 +20,8 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [ ] T3.7: Archive backfill of older posts (WordPress `?paged=N` first, then sitemaps) — todo
   - [x] T3.8: Curate more high-quality AI blogs — done (+27, `db/seeds/curated_sources.sql`; 49 blogs, 3,238 posts)
   - [x] T3.9: Fill missing post descriptions from the page's meta tags — done
+  - [x] T3.10: Better blog icons: download every candidate (blog page, site home, /apple-touch-icon.png, /favicon.ico), keep the largest image that really loads; `icons` command to recheck all blogs — done
+  - [x] T3.11: Icons with a transparent margin around a filled tile (Amazon Science): ingest measures the margin as `icon_inset`; website and app zoom the icon to crop it, so our white backing doesn't show as a ring — done
 - [x] T4: Blog accounts and submission — done → [T4-submissions.md](T4-submissions.md)
   - [x] T4.1: Blog account = one source (handle, profile) — done
   - [x] T4.2: Submit a blog (URL + handle), feed checked, preview — done
@@ -39,6 +41,9 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T6.7: Top nav bar: Blogs / Topics tabs and Submit your blog — done
   - [x] T6.8: URLs for every view (Back/Forward work, links shareable) + one layout everywhere with a topics sidebar — done
   - [x] T6.9: Search box in the nav bar, usable from every page (inside a blog it searches that blog) — done
+  - Topics tab icon: a tag instead of #
+  - [x] T6.11: Blogs are the default URL (`#/`, `#/<handle>`, `#/?q=`), topics keep `#/topics/...` (reserved handles undone in T6.12). Rail sections get a divider and a clearer heading — done
+  - [x] T6.12: Real paths instead of # URLs: `/`, `/sources/<handle>`, `/topics/<slug>`, each optionally `/posts/<id>`; `/submit`. Links stay plain `<a href>`, clicks are handled in the page. Reserved handles dropped (the /sources/ prefix avoids collisions). Hosting must serve index.html for unknown paths (T11) — done
   - [ ] T6.10: Topic tags on posts — dropped (reason: posts belong to their blogs; no custom tags on them)
   - [ ] T6.5: In-app reading: sanitized reader view for opted-in blogs, sandboxed embed where allowed — todo
 - [ ] T7: Knowledge base and semantic search — todo (T7.4.4, T7.7.2 left) → [T7-search.md](T7-search.md)
@@ -92,6 +97,14 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
 - 2026-12-19 T6.7/T10.7: Topics moved out of the blog rail into real navigation, because a rail button under "All blogs" was easy to miss. The website gets a top nav bar (Blogs, Topics, Submit), and the app a bottom tab bar (Blogs, Topics, Settings), the standard pattern on phones. Submit moves to the nav bar too, since it sat at the bottom of a 50-icon rail.
 - 2026-12-19 T6.8: the website gets one layout everywhere (nav bar, sidebar, list, reader) and a URL for each view, because the separate topic page left no way to move around. In Topics the sidebar lists all topics, so you can jump between them without going back to the grid. Search in the nav bar and topic tags on posts come later.
 - 2026-12-19 T6.10: dropped topic tags on posts. Posts are the property of their sources, so AI-Book doesn't label them with its own tags. Topics stay as separate pages that collect posts, without marking the posts themselves.
+- 2026-12-19 T3.10: the icon finder used to trust the first icon a page named, without checking the file. Lilian Weng's named icon is a 404, and sites listing no icon fell back to a blurry 16 px favicon. Now every candidate is downloaded and the largest real image wins. An SVG counts as 96 px: better than a tiny favicon, but a 180 px app icon beats it, because SVG favicons are often drawn for a dark or light browser theme (W&B's is a dark-mode icon). The site's home page is checked too, because blogs on a subpath (huggingface.co/blog) often name fewer icons than the main site.
+- 2026-12-19 T6.7: the Topics tab uses a tag icon instead of #. The # was a Discord channel marker and meant nothing here.
+- 2026-12-19 T3.10: after the recheck, 19 blogs got a better icon. Four have none: karpathy, fast.ai and dragan.rocks serve no icon at all, and Neptune blocks our requests, so they keep the initials. Hunch.net, Simon Willison and Google Research only serve 16–20 px favicons. Drawing tiny icons smaller (first on white, then on a dark circle) was tried and reverted: Google Research turned into a big white, then black, circle, and the original stretched look was better.
+- 2026-12-19 T3.11: Amazon Science's icon is a dark tile inside a transparent margin, and our white backing (needed for dark logos on transparent backgrounds) shows through the margin as a white ring. Removing the backing would make dark logos vanish on the dark rail, so instead the ingest worker measures the margin, only when the content is a filled tile (its outline is opaque), and the clients zoom it away.
+- 2026-12-19 T6.8: the rail's "All blogs" item is removed on the website; the nav bar's Blogs tab, the AI-Book name and the "Blogs ›" breadcrumb already lead there. The app keeps it, since its rail is the only way back to all blogs there.
+- 2026-12-19 T3.11: any clear margin counts, plus one pixel for the anti-aliased edge: Amazon's is only 3 px of 180, yet it showed as a ring at rail size. Of 53 blogs only Amazon Science has a tile in a clear margin (inset 2.2%).
+- 2026-12-19 T6.11: blogs are the site's default view, so their URLs drop the /blogs prefix (#/openai instead of #/blogs/openai). In return the API refuses the handles topics, posts and submit, which would collide with those paths. Rail section headings became labelled bars with a divider between sections, replacing faint 10 px text.
+- 2026-12-19 T6.12: real paths replace # URLs (cleaner, and what people expect to share). A blog lives under /sources/<handle> (first /blog/, renamed to match /topics and the API's /v0/sources), which also means no handle can collide with /topics or /submit, so T6.11's reserved handles are dropped. Cost: the production host must answer every path with index.html; noted for T11.
 
 ## Current focus
-Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.
+Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting (must serve index.html for every site path).

@@ -21,6 +21,8 @@ digraph tasks {
   T3_7 [label="T3.7: Archive backfill"];
   T3_8 [label="T3.8: Curate more blogs", fillcolor="#b7e4c7"];
   T3_9 [label="T3.9: Meta descriptions", fillcolor="#b7e4c7"];
+  T3_10 [label="T3.10: Better blog icons", fillcolor="#b7e4c7"];
+  T3_11 [label="T3.11: Crop icon margins", fillcolor="#b7e4c7"];
 
   T4 [label="T4: Blog accounts & submission", fillcolor="#b7e4c7"];
   T4_1 [label="T4.1: Account = blog source", fillcolor="#b7e4c7"];
@@ -43,6 +45,8 @@ digraph tasks {
   T6_7 [label="T6.7: Top nav bar", fillcolor="#b7e4c7"];
   T6_8 [label="T6.8: URLs + topics sidebar", fillcolor="#b7e4c7"];
   T6_9 [label="T6.9: Search in nav bar", fillcolor="#b7e4c7"];
+  T6_11 [label="T6.11: Short blog URLs, rail sections", fillcolor="#b7e4c7"];
+  T6_12 [label="T6.12: Path URLs", fillcolor="#b7e4c7"];
   T6_10 [label="T6.10: Topic tags on posts", fillcolor="#dddddd", style="rounded,filled,dashed"];
   T6_4 [label="T6.4: Follows + unread (device)"];
 
@@ -81,10 +85,11 @@ digraph tasks {
 
   T0 -> T11; T0 -> T1; T0 -> T2; T0 -> T3; T0 -> T4; T0 -> T5; T0 -> T6; T0 -> T7; T0 -> T8; T0 -> T9; T0 -> T10;
   T2 -> T2_1; T2 -> T2_2; T2 -> T2_3;
-  T3 -> T3_1; T3 -> T3_2; T3 -> T3_3; T3 -> T3_4; T3 -> T3_5; T3 -> T3_6; T3 -> T3_7; T3 -> T3_8; T3 -> T3_9;
+  T3 -> T3_1; T3 -> T3_2; T3 -> T3_3; T3 -> T3_4; T3 -> T3_5; T3 -> T3_6; T3 -> T3_7; T3 -> T3_8; T3 -> T3_9; T3 -> T3_10; T3 -> T3_11;
   T4 -> T4_1; T4 -> T4_2; T4 -> T4_3; T4 -> T4_4;
   T5 -> T5_1; T5 -> T5_2; T5 -> T5_3; T5 -> T5_4;
-  T6 -> T6_1; T6 -> T6_2; T6 -> T6_3; T6 -> T6_4; T6 -> T6_5; T6 -> T6_6; T6 -> T6_7; T6 -> T6_8; T6 -> T6_9; T6 -> T6_10;
+  T6 -> T6_1; T6 -> T6_2; T6 -> T6_3; T6 -> T6_4; T6 -> T6_5; T6 -> T6_6; T6 -> T6_7; T6 -> T6_8; T6 -> T6_9; T6 -> T6_10; T6 -> T6_11; T6 -> T6_12;
+  T6_12 -> T11 [style=dashed];
   T7 -> T7_1; T7 -> T7_2; T7 -> T7_3; T7 -> T7_4; T7 -> T7_5; T7 -> T7_6; T7 -> T7_7; T7_7 -> T7_7_1; T7_7 -> T7_7_2; T7_7 -> T7_7_3; T7_4 -> T7_7_2 [style=dashed]; T7_7_2 -> T11 [style=dashed]; T7_4 -> T7_5 [style=dashed]; T7_4 -> T7_6 [style=dashed];
   T8 -> T8_1; T8 -> T8_2;
   T9 -> T9_1; T9 -> T9_2; T9 -> T9_3; T9 -> T9_4;

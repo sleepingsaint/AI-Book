@@ -1,5 +1,5 @@
 import type { Source, Topic } from "../api";
-import { routeHash } from "../routes";
+import { routeUrl } from "../routes";
 import SourceIcon from "./SourceIcon";
 
 interface Props {
@@ -17,7 +17,7 @@ export default function TopicGrid({ topics, sourcesByHandle }: Props) {
           {topics.map((topic) => (
             <a
               key={topic.slug}
-              href={routeHash({ section: "topics", key: topic.slug })}
+              href={routeUrl({ section: "topics", key: topic.slug })}
               className="flex flex-col gap-3 rounded-lg border border-[#3f4147] bg-[#2b2d31] p-4 text-left transition-colors hover:border-[#5865f2] hover:bg-[#35373c]"
             >
               <span className="text-base font-semibold text-white">{topic.name}</span>

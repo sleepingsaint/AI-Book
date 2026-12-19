@@ -10,7 +10,7 @@ pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 100;
 const PUBLIC_SOURCE = "s.status IN ('active', 'disabled')";
-const SOURCE_FIELDS = "s.handle, s.name, s.site_url, s.feed_url, s.icon_url, s.description, s.category, s.verified_at IS NOT NULL AS verified";
+const SOURCE_FIELDS = "s.handle, s.name, s.site_url, s.feed_url, s.icon_url, s.icon_inset, s.description, s.category, s.verified_at IS NOT NULL AS verified";
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,38}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SUBMISSIONS_PER_HOUR = 30;

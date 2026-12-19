@@ -19,11 +19,18 @@ export default function SourceIcon({ source, size }: { source: Source; size: num
       </View>
     );
   }
-  return <Image source={{ uri }} style={[styles.image, shape]} contentFit="contain" onError={() => setBroken(true)} />;
+  // A tile inside a clear margin is zoomed so the margin, which shows our white backing as a ring, is cropped off.
+  const zoom = source.icon_inset > 0 ? [{ scale: 1 / (1 - 2 * source.icon_inset) }] : undefined;
+  return (
+    <View style={[styles.image, shape]}>
+      <Image source={{ uri }} style={[styles.fill, zoom && { transform: zoom }]} contentFit="contain" onError={() => setBroken(true)} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   fallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.chat },
   initials: { color: colors.text, fontWeight: "600" },
-  image: { backgroundColor: colors.bright },
+  image: { overflow: "hidden", backgroundColor: colors.bright },
+  fill: { flex: 1 },
 });

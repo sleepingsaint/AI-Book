@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Hash, Newspaper, Plus, Search, X } from "lucide-react";
+import { Newspaper, Plus, Search, Tags, X } from "lucide-react";
 
 interface Props {
   section: "blogs" | "topics";
@@ -26,15 +26,15 @@ export default function NavBar({ section, query, scope, onSearch }: Props) {
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-6 border-b border-[#1f2023] bg-[#1e1f22] px-4">
-      <a href="#/blogs" className="font-bold tracking-tight text-white">
+      <a href="/" className="font-bold tracking-tight text-white">
         AI-Book
       </a>
       <nav className="flex h-full items-center">
-        <a href="#/blogs" className={tab(section === "blogs")}>
+        <a href="/" className={tab(section === "blogs")}>
           <Newspaper size={16} /> Blogs
         </a>
-        <a href="#/topics" className={tab(section === "topics")}>
-          <Hash size={16} /> Topics
+        <a href="/topics" className={tab(section === "topics")}>
+          <Tags size={16} /> Topics
         </a>
       </nav>
       <form onSubmit={submit} role="search" className="mx-auto flex w-full max-w-md items-center gap-2 rounded-md bg-[#313338] px-3 py-1.5">
@@ -53,7 +53,7 @@ export default function NavBar({ section, query, scope, onSearch }: Props) {
         )}
       </form>
       <a
-        href="#/submit"
+        href="/submit"
         className="flex shrink-0 items-center gap-1.5 rounded-md bg-[#23a55a] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#1a8a4a]"
       >
         <Plus size={16} /> Submit your blog

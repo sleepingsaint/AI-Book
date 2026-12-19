@@ -1,6 +1,6 @@
 import { LayoutGrid } from "lucide-react";
 import type { Topic } from "../api";
-import { routeHash } from "../routes";
+import { routeUrl } from "../routes";
 
 export default function TopicSidebar({ topics, selected }: { topics: Topic[]; selected: string | null }) {
   const item = (active: boolean) =>
@@ -10,14 +10,14 @@ export default function TopicSidebar({ topics, selected }: { topics: Topic[]; se
 
   return (
     <nav className="flex w-60 shrink-0 flex-col overflow-y-auto bg-[#1e1f22] p-2">
-      <a href="#/topics" className={item(selected === null)}>
+      <a href="/topics" className={item(selected === null)}>
         <LayoutGrid size={16} /> All topics
       </a>
       <p className="mt-4 mb-1 px-2.5 text-[11px] font-semibold tracking-wide text-[#80848e] uppercase">Topics</p>
       {topics.map((topic) => (
         <a
           key={topic.slug}
-          href={routeHash({ section: "topics", key: topic.slug })}
+          href={routeUrl({ section: "topics", key: topic.slug })}
           title={topic.description}
           className={item(topic.slug === selected)}
         >

@@ -16,7 +16,7 @@ export default function TopicPosts({ topic, posts, loading, sourcesByHandle, sel
     <section className="flex w-[400px] shrink-0 flex-col border-r border-[#1f2023] bg-[#2b2d31]">
       <header className="shrink-0 border-b border-[#1f2023] px-5 pt-4 pb-4">
         <nav className="flex items-center gap-1 text-xs text-[#949ba4]">
-          <a href="#/topics" className="hover:text-white hover:underline">
+          <a href="/topics" className="hover:text-white hover:underline">
             Topics
           </a>
           <ChevronRight size={12} />

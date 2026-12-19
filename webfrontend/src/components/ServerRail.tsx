@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ExternalLink, Newspaper } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, ExternalLink } from "lucide-react";
 import { safeUrl, type Source } from "../api";
 import SourceIcon from "./SourceIcon";
 
@@ -15,7 +15,7 @@ const SECTIONS = [
 interface Props {
   sources: Source[];
   selected: string | null | undefined;
-  onSelect: (handle: string | null) => void;
+  onSelect: (handle: string) => void;
 }
 
 export default function ServerRail({ sources, selected, onSelect }: Props) {
@@ -33,12 +33,6 @@ export default function ServerRail({ sources, selected, onSelect }: Props) {
     <nav
       className={`${expanded ? "w-64" : "w-[72px]"} flex shrink-0 flex-col gap-2 overflow-x-hidden overflow-y-auto bg-[#1e1f22] py-3 transition-[width] duration-200`}
     >
-      <RailItem label="All blogs" active={selected === null} expanded={expanded} onClick={() => onSelect(null)}>
-        <span className="flex h-12 w-12 items-center justify-center bg-[#5865f2] text-white">
-          <Newspaper size={22} />
-        </span>
-      </RailItem>
-
       <button
         onClick={() => setExpanded(!expanded)}
         title={expanded ? "Collapse" : "Show names"}
@@ -55,12 +49,15 @@ export default function ServerRail({ sources, selected, onSelect }: Props) {
         if (members.length === 0) return null;
         const isFolded = folded.has(category);
         return (
-          <section key={category ?? "other"} className="flex flex-col gap-2">
+          <section
+            key={category ?? "other"}
+            className="flex flex-col gap-2 border-t border-[#2b2d31] pt-3 first-of-type:border-t-0 first-of-type:pt-0"
+          >
             <button
               onClick={() => toggle(category)}
               title={expanded ? undefined : `${label} (${members.length})`}
-              className={`mt-1 flex items-center gap-1 text-[10px] font-semibold tracking-wide text-[#949ba4] uppercase hover:text-white ${
-                expanded ? "px-4" : "justify-center"
+              className={`flex items-center gap-1 rounded-md bg-[#2b2d31] py-1 text-[11px] font-bold tracking-wide text-[#b5bac1] uppercase hover:bg-[#35373c] hover:text-white ${
+                expanded ? "mx-3 px-2" : "mx-2 justify-center"
               }`}
             >
               {isFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}

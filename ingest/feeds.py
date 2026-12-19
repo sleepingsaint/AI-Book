@@ -1,4 +1,5 @@
 import argparse
+import base64
 import calendar
 import ipaddress
 import os
@@ -18,7 +19,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ingest.embed import embed_posts
-from ingest.normalize import (article_text, clean_text, is_image_url, meta_image, meta_summary, page_icon, page_meta, page_post,
+from ingest.normalize import (article_text, clean_text, icon_inset, image_size, is_image_url, meta_image, meta_summary, page_icons, page_meta, page_post,
                               parse_html, shorten, sitemap_entries, valid_date)
 
 USER_AGENT = "AI-Book-FeedFetcher/0.1"
@@ -338,27 +339,45 @@ def check_submissions(conn, client):
         )
 
 
+def icon_bytes(client, url):
+    if url.startswith("data:"):
+        header, _, payload = url.partition(",")
+        return base64.b64decode(payload) if header.endswith(";base64") else payload.encode()
+    response = client.get(url)
+    return response.content if response.is_success else b""
+
+
 def find_icon(client, site_url):
-    try:
-        page = client.get(site_url)
-        icon = page_icon(page.text, str(page.url)) if page.is_success else None
-        if icon:
-            return icon
-        favicon = client.get(urljoin(site_url, "/favicon.ico"))
-        if favicon.is_success and favicon.headers.get("content-type", "").startswith("image/"):
-            return str(favicon.url)
-    except httpx.HTTPError:
-        pass
-    return None
+    home = urljoin(site_url, "/")
+    candidates = []
+    for page_url in dict.fromkeys([site_url, home]):
+        try:
+            page = client.get(page_url)
+            if page.is_success:
+                candidates += page_icons(page.text, str(page.url))
+        except httpx.HTTPError:
+            pass
+    candidates += [urljoin(home, "/apple-touch-icon.png"), urljoin(home, "/favicon.ico")]
+    best, best_data, best_size = None, b"", 0
+    for url in dict.fromkeys(candidates):
+        try:
+            data = icon_bytes(client, url)
+        except (httpx.HTTPError, ValueError):
+            continue
+        size = image_size(data) or 0
+        if size > best_size:
+            best, best_data, best_size = url, data, size
+    return best, best_data
 
 
 def update_icons(conn, client):
     sources = conn.execute("SELECT id, site_url FROM sources WHERE icon_checked_at IS NULL").fetchall()
     for source in sources:
-        conn.execute(
-            "UPDATE sources SET icon_url = COALESCE(%s, icon_url), icon_checked_at = now() WHERE id = %s",
-            (find_icon(client, source["site_url"]), source["id"]),
-        )
+        url, data = find_icon(client, source["site_url"])
+        if url:
+            conn.execute("UPDATE sources SET icon_url = %s, icon_inset = %s, icon_checked_at = now() WHERE id = %s", (url, icon_inset(data), source["id"]))
+        else:
+            conn.execute("UPDATE sources SET icon_checked_at = now() WHERE id = %s", (source["id"],))
 
 
 def tick(conn, client):
@@ -411,6 +430,7 @@ def main():
     commands.add_parser("fetch", help="fetch due sources, look up missing icons and a batch of post images, once")
     commands.add_parser("run", help="repeat fetch every minute")
     commands.add_parser("embed", help="embed every post that has no vector yet")
+    commands.add_parser("icons", help="look up the icon of every blog again")
     commands.add_parser("pages", help="visit every unchecked post page in parallel (image, description, article text), then embed in batches")
     discover = commands.add_parser("discover", help="find the feed URL of a site")
     discover.add_argument("site_url")
@@ -430,6 +450,10 @@ def main():
                 print(f"embedded {count} posts")
             return
         with http_client() as client:
+            if args.command == "icons":
+                conn.execute("UPDATE sources SET icon_checked_at = NULL")
+                update_icons(conn, client)
+                return
             if args.command == "pages":
                 visit_all_pages(conn, client)
                 drop_repeated_summaries(conn)

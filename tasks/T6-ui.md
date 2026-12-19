@@ -23,7 +23,7 @@ Prototype: `webfrontend/` (React + Vite, Sidebar / EntryList / EntryView). Its `
 - [x] T6.7: Top nav bar — done
   - Full-width bar above the three columns: AI-Book name, Blogs and Topics tabs, Submit your blog on the right. The rail keeps All blogs + blog sections only.
 - [x] T6.8: URLs + one layout — done (route parsing tested in `webfrontend/test/routes.test.ts`, `pnpm test`)
-  - Hash routes: `#/blogs`, `#/blogs/<handle>`, `#/topics`, `#/topics/<slug>`, each optionally ending in `/posts/<id>` for the open post; `#/submit[/<id>]` stays a dialog over the current page. Unknown hashes show all blogs.
+  - Hash routes (blog paths shortened in T6.11, replaced by real paths in T6.12: `/`, `/sources/<handle>`, `/topics/<slug>`, `/submit`): `#/`, `#/<handle>`, `#/topics`, `#/topics/<slug>`, each optionally ending in `/posts/<id>` for the open post; `#/submit[/<id>]` stays a dialog over the current page. Unknown hashes show all blogs.
   - Layout: nav bar, then sidebar (Blogs: blog rail; Topics: topic list with post counts), middle list with a breadcrumb header (Blogs › OpenAI, Topics › Inference), reader. `#/topics` shows the card grid next to the sidebar.
   - Links are real `<a href>` links where possible, so middle-click / open in new tab works.
   - Later: search in the nav bar (done as T6.9).

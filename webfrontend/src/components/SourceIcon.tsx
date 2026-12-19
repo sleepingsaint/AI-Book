@@ -19,13 +19,19 @@ export default function SourceIcon({ source, className = "" }: { source: Source;
       </span>
     );
   }
-  return (
+  const img = (zoom?: string) => (
     <img
-      src={source.icon_url}
+      src={source.icon_url!}
       alt=""
       referrerPolicy="no-referrer"
       onError={() => setBroken(true)}
-      className={`bg-white object-contain ${className}`}
+      style={zoom ? { transform: zoom } : undefined}
+      className={zoom ? "h-full w-full object-contain" : `bg-white object-contain ${className}`}
     />
   );
+  // A tile inside a clear margin is zoomed so the margin, which shows our white backing as a ring, is cropped off.
+  if (source.icon_inset > 0) {
+    return <span className={`block overflow-hidden bg-white ${className}`}>{img(`scale(${1 / (1 - 2 * source.icon_inset)})`)}</span>;
+  }
+  return img();
 }
