@@ -71,6 +71,7 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T10.6: Post descriptions in the list, with a Settings switch to hide them — done
   - [x] T10.7: Bottom tab bar: Blogs / Topics / Settings — done
 - [ ] T11: Hosting and deployment (Postgres, ingest worker, API) — todo. The worker must run under a supervisor that restarts it. Once the worker is hosted, T1 (v1 pipeline) is retired.
+- [x] T12: Docs (`docs/`): the platform idea, how readers and blog owners/labs contribute, and the rules for processing posts and building embeddings for semantic search — done
 
 ## Decisions log
 - 2026-12-19 T0: direction changes from "scrape a fixed list of blogs" to "a platform authors submit to". Scraping can't be kept up across many sites, so feeds plus submissions become the main source of posts.
@@ -105,6 +106,7 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
 - 2026-12-19 T3.11: any clear margin counts, plus one pixel for the anti-aliased edge: Amazon's is only 3 px of 180, yet it showed as a ring at rail size. Of 53 blogs only Amazon Science has a tile in a clear margin (inset 2.2%).
 - 2026-12-19 T6.11: blogs are the site's default view, so their URLs drop the /blogs prefix (#/openai instead of #/blogs/openai). In return the API refuses the handles topics, posts and submit, which would collide with those paths. Rail section headings became labelled bars with a divider between sections, replacing faint 10 px text.
 - 2026-12-19 T6.12: real paths replace # URLs (cleaner, and what people expect to share). A blog lives under /sources/<handle> (first /blog/, renamed to match /topics and the API's /v0/sources), which also means no handle can collide with /topics or /submit, so T6.11's reserved handles are dropped. Cost: the production host must answer every path with index.html; noted for T11.
+- 2026-12-19 T12: docs live in `docs/` as three pages (idea, contributing, processing and search) and describe what the code does today, with numbers taken from the code. The task files stay the record of why.
 
 ## Current focus
-Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting (must serve index.html for every site path).
+Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.

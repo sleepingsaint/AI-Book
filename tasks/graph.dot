@@ -82,8 +82,9 @@ digraph tasks {
   T10_7 [label="T10.7: Bottom tab bar", fillcolor="#b7e4c7"];
 
   T11 [label="T11: Hosting & deployment"];
+  T12 [label="T12: Docs", fillcolor="#b7e4c7"];
 
-  T0 -> T11; T0 -> T1; T0 -> T2; T0 -> T3; T0 -> T4; T0 -> T5; T0 -> T6; T0 -> T7; T0 -> T8; T0 -> T9; T0 -> T10;
+  T0 -> T11; T0 -> T12; T0 -> T1; T0 -> T2; T0 -> T3; T0 -> T4; T0 -> T5; T0 -> T6; T0 -> T7; T0 -> T8; T0 -> T9; T0 -> T10;
   T2 -> T2_1; T2 -> T2_2; T2 -> T2_3;
   T3 -> T3_1; T3 -> T3_2; T3 -> T3_3; T3 -> T3_4; T3 -> T3_5; T3 -> T3_6; T3 -> T3_7; T3 -> T3_8; T3 -> T3_9; T3 -> T3_10; T3 -> T3_11;
   T4 -> T4_1; T4 -> T4_2; T4 -> T4_3; T4 -> T4_4;
