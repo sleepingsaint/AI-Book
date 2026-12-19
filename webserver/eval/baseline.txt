@@ -1,0 +1,22 @@
+ 8  why models make things up
+ -  AI that just tells you what you want to hear  (top: What do you want from AI?)
+ 1  model pretends to be aligned while it is being trained
+ -  AI gaming its objective instead of doing the actual task  (top: Moving from intent-based bots to proactive AI agents)
+ -  guessing several tokens ahead to speed up text generation  (top: Finding communities in a token graph speeds up long-context LLM inference)
+10  shrinking model weights to fewer bits
+ -  how text gets split into pieces before the model reads it  (top: DiffusionGemma: 4x faster text generation)
+ -  giving the model documents from a search index so it can answer questions  (top: Mailbag: How to Bootstrap Labels for Relevant Docs in Search)
+ -  tricking chatbots into ignoring their safety rules  (top: Designing AI agents to resist prompt injection)
+10  how do I test whether my LLM app actually works
+ 1  understanding what individual neurons inside a network are doing
+ -  bigger models and more data give predictable improvements  (top: Tracing model outputs to the training data)
+ -  generating images by gradually removing noise  (top: Image GPT)
+ -  training a chatbot on human preference ratings  (top: Does style matter? Disentangling style and substance in Chatbot Arena)
+ 2  hidden marks to detect AI-written text
+ -  copying a large model's abilities into a smaller one  (top: To adapt an AI model to a small device, keep its training notes concise)
+ 1  does the model's stated reasoning match what it actually did
+ -  cheap fine-tuning with small adapter matrices  (top: Fine Tuning Series 1: Generating Aligned and Diverse Synthetic Datasets for LLM Fine Tuning)
+ 1  caching attention keys and values during inference
+ 1  AI that follows a written set of principles to stay harmless
+
+found in top 10: 9/20   MRR: 0.291

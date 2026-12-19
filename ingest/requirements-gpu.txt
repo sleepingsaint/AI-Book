@@ -1,0 +1,6 @@
+# Local GPU embedding (EMBED_DEVICE=cuda) on the GeForce 940MX: install into .venv-torch with
+#   pip install -r ingest/requirements.txt -r ingest/requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118
+# torch 2.5.1+cu118 still supports this Maxwell GPU (sm_50); newer transformers need newer torch.
+torch==2.5.1
+transformers==4.57.6
+sentence-transformers==4.1.0

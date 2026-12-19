@@ -1,0 +1,97 @@
+# T0: AI-Book
+
+An open home for AI/ML blogs, like GitHub for AI writing: authors submit their blogs, readers follow them in a Discord-style reader (web and mobile app), search every post by meaning and get notified about new posts. A public API (in the style of the Hacker News API) lets anyone build their own UI on top.
+
+![graph](graph.svg)
+
+## Tasks
+- [x] T1: v1 static pipeline (scrapers → SQLite → JSON files via GitHub Actions) — done. Keeps running until T3 replaces it.
+- [ ] T2: Storage and data model — todo (T2.3 left) → [T2-storage.md](T2-storage.md)
+  - [x] T2.1: Choose the database — done (local Docker Postgres + pgvector)
+  - [x] T2.2: Schema: sources and posts — done (`db/migrations/001_sources_posts.sql`)
+  - [ ] T2.3: Move DB credentials out of code into env vars — todo (`webserver/` and `ingest/` read `DATABASE_URL`; `database_v2.py` still has a key in it)
+- [ ] T3: Sustainable ingestion — todo (T3.7 left) → [T3-ingestion.md](T3-ingestion.md)
+  - [x] T3.1: Feed fetcher (RSS/Atom, conditional GET) — done (`ingest/feeds.py`)
+  - [x] T3.2: Blogs with no feed: generic sitemap ingester — done (Anthropic, Thinking Machines, LMSYS, Cohere; Meta AI left out) (prototype: `scrappers_v2/`)
+  - [x] T3.3: Scheduler with per-source cadence and backoff — done (`python -m ingest.feeds run`)
+  - [x] T3.4: Normalize posts (text, dates, images) — done (`ingest/normalize.py`)
+  - [x] T3.5: Seed the v1 blogs as sources using their feeds — done (`db/seeds/v1_sources.sql`, 20 of 23 have feeds)
+  - [x] T3.6: Source icons (favicon lookup) — done (18 of 22 blogs have one)
+  - [ ] T3.7: Archive backfill of older posts (WordPress `?paged=N` first, then sitemaps) — todo
+  - [x] T3.8: Curate more high-quality AI blogs — done (+27, `db/seeds/curated_sources.sql`; 49 blogs, 3,238 posts)
+  - [x] T3.9: Fill missing post descriptions from the page's meta tags — done
+- [x] T4: Blog accounts and submission — done → [T4-submissions.md](T4-submissions.md)
+  - [x] T4.1: Blog account = one source (handle, profile) — done
+  - [x] T4.2: Submit a blog (URL + handle), feed checked, preview — done
+  - [x] T4.3: Ownership verification (meta tag / well-known file) — done
+  - [x] T4.4: Moderation queue (CLI) — done
+- [ ] T5: Public read API (Hacker News style) — todo (T5.3, T5.4 left) → [T5-api.md](T5-api.md) (prototype: `webserver/`)
+  - [x] T5.1: Versioned read-only endpoints `/v0/...` — done (`webserver/src/app.js`)
+  - [x] T5.2: Cursor pagination and change feed (`/v0/updates`) — done (web UI scrolls infinitely)
+  - [ ] T5.3: Rate limiting and caching — todo
+  - [ ] T5.4: API docs page — todo
+- [ ] T6: Discord-style web UI — todo (T6.4, T6.5 left) → [T6-ui.md](T6-ui.md) (prototype: `webfrontend/`)
+  - [x] T6.1: Server rail: blog icons, expand to name + link — done
+  - [x] T6.2: Channel panel: posts of the selected blog — done (newest 100)
+  - [x] T6.3: Reader pane: summary card + open on the author's site — done
+  - [ ] T6.4: Followed blogs and unread markers, stored on the device — todo
+  - [x] T6.6: Rail grouped into sections by `sources.category` (labs, academia, people, engineering, news) — done
+  - [x] T6.7: Top nav bar: Blogs / Topics tabs and Submit your blog — done
+  - [x] T6.8: URLs for every view (Back/Forward work, links shareable) + one layout everywhere with a topics sidebar — done
+  - [x] T6.9: Search box in the nav bar, usable from every page (inside a blog it searches that blog) — done
+  - [ ] T6.10: Topic tags on posts — dropped (reason: posts belong to their blogs; no custom tags on them)
+  - [ ] T6.5: In-app reading: sanitized reader view for opted-in blogs, sandboxed embed where allowed — todo
+- [ ] T7: Knowledge base and semantic search — todo (T7.4.4, T7.7.2 left) → [T7-search.md](T7-search.md)
+  - [x] T7.1: Embedding pipeline (local bge-small, worker) — done
+  - [x] T7.2: Search endpoint `/v0/search` (vector + keyword, RRF) — done
+  - [x] T7.3: Search UI — done
+  - [ ] T7.4: Search quality: fix poor results for paraphrased questions — todo (eval set, article text and undated-page fix done; re-ranker paused)
+  - [x] T7.5: Related posts from other blogs under each post — done
+  - [x] T7.6: Topic pages: posts on one topic across all blogs (hand-picked topics, shown as cards) — done
+  - [ ] T7.7: Embedding backends: CPU locally, hosted embedding API in production — todo (T7.7.2 with T11; local GPU dropped)
+- [ ] T8: Notifications for new posts — todo
+  - [ ] T8.1: Web push per device for followed blogs — todo
+  - [ ] T8.2: Outgoing webhooks and RSS for API users — todo
+- [ ] T9: Reader accounts (later) — todo
+  - [ ] T9.1: Reader sign-in, sync follows from device — todo
+  - [ ] T9.2: Bookmarks — todo
+  - [ ] T9.3: Recommended posts (from embeddings + bookmarks) — todo
+  - [ ] T9.4: Email digest — todo
+- [ ] T10: Mobile app — todo (T10.3, T10.4 left) → [T10-mobile.md](T10-mobile.md)
+  - [x] T10.1: Choose framework — done (Expo / React Native)
+  - [x] T10.2: Discord-style layout on mobile, built on the public API — done
+  - [ ] T10.3: Mobile push notifications — todo
+  - [ ] T10.4: Shared TypeScript API client for web + mobile — todo
+  - [x] T10.5: Global search bar on the home screen — done
+  - [x] T10.6: Post descriptions in the list, with a Settings switch to hide them — done
+  - [x] T10.7: Bottom tab bar: Blogs / Topics / Settings — done
+- [ ] T11: Hosting and deployment (Postgres, ingest worker, API) — todo. The worker must run under a supervisor that restarts it. Once the worker is hosted, T1 (v1 pipeline) is retired.
+
+## Decisions log
+- 2026-12-19 T0: direction changes from "scrape a fixed list of blogs" to "a platform authors submit to". Scraping can't be kept up across many sites, so feeds plus submissions become the main source of posts.
+- 2026-12-19 T1: keep v1 running until T3 replaces it. No new work on v1.
+- 2026-12-19 T2–T6: the existing v2 code (`scrappers_v2/`, `webserver/`, `webfrontend/`, `docker-compose.yaml`, `database_v2.py`) counts as prototypes under T3, T5, T6 and T2.1. None of it is marked done.
+- 2026-12-19 T2.1: Postgres + pgvector in local Docker for now. Hosting is decided later.
+- 2026-12-19 T4/T9: an "account" means a blog source for now. Reader accounts (bookmarks, recommendations) come later as T9. Until then, follows and unread state live on the device, and email digest moves to T9.
+- 2026-12-19 T10: add a mobile app. It uses the same public API as the web UI.
+- 2026-12-19 T11: added as a node. Several tasks put off "where does this run" until hosting is decided, so it needs a place in the graph.
+- 2026-12-19 T10.1: Expo (React Native) over Flutter, so the app shares TypeScript types and the API client with the React web UI.
+
+- 2026-12-19 T3.7: feeds only hold recent posts (WordPress defaults to 10), so older posts need a one-time backfill. Added after the demo showed few posts per blog.
+
+- 2026-12-19 T6.6: the rail is grouped by category, because 53 alphabetical icons made the original blogs hard to find. The category is stored on the source and returned by the API, so every client groups the same way.
+
+- 2026-12-19 T3: the worker crashed after migration 009 ("cached plan must not change result type"), because psycopg's cached plan for a `SELECT *` broke when a column was added. Worker queries now list their columns. Any database error outside a single source's fetch still stops the worker, so T11 needs a supervisor that restarts it.
+
+- 2026-12-19 T10.2: tried on a phone with Expo Go.
+- 2026-12-19 T3.9: 329 of 4,006 posts had no description (every Hugging Face post, plus some from Mistral, DeepMind and OpenAI) because their feeds carry none. The image step already visits post pages, so it now also reads the meta description. That's no extra requests for posts without an image, and one visit for posts that have an image but no description.
+- 2026-12-19 T3.9: a description shared by 3+ posts of one blog is dropped as a site tagline or category (Hugging Face and Anthropic pages carry the site tagline; the Google Research feed puts a category name like "Generative AI" in its description). The worker re-applies this every tick, so it also catches new posts, and dropped posts aren't refetched once their page has been checked.
+- 2026-12-19 T3.9: no first-paragraph fallback when a page has no meta description. Authors control what their first paragraph says, and a guessed excerpt can be off-topic or misleading. Posts without a real description just show title and date.
+- 2026-12-19 T7: AI-Book's edge over RSS readers is the whole collection: cross-blog topics, related posts, discovery, author profiles. Reading features (unread, reader view) aren't the focus. Related posts (T7.5) and topic pages (T7.6) come next, after search quality (T7.4), because both depend on good embeddings.
+- 2026-12-19 T7.7: production will embed through a hosted embedding API, with the provider chosen later using the T7.4 measuring set. Local development uses this machine's GPU (GeForce 940MX) for embedding, with a CPU fallback. Queries and posts must always use the same model, so changing provider means re-embedding every post (and a migration if the vector size changes).
+- 2026-12-19 T6.7/T10.7: Topics moved out of the blog rail into real navigation, because a rail button under "All blogs" was easy to miss. The website gets a top nav bar (Blogs, Topics, Submit), and the app a bottom tab bar (Blogs, Topics, Settings), the standard pattern on phones. Submit moves to the nav bar too, since it sat at the bottom of a 50-icon rail.
+- 2026-12-19 T6.8: the website gets one layout everywhere (nav bar, sidebar, list, reader) and a URL for each view, because the separate topic page left no way to move around. In Topics the sidebar lists all topics, so you can jump between them without going back to the grid. Search in the nav bar and topic tags on posts come later.
+- 2026-12-19 T6.10: dropped topic tags on posts. Posts are the property of their sources, so AI-Book doesn't label them with its own tags. Topics stay as separate pages that collect posts, without marking the posts themselves.
+
+## Current focus
+Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.

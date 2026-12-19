@@ -1,0 +1,189 @@
+[
+  {
+    "query": "why models make things up",
+    "relevant": [
+      "https://eugeneyan.com/writing/finetuning",
+      "https://eugeneyan.com/writing/abstractive",
+      "https://lilianweng.github.io/posts/2024-07-07-hallucination/",
+      "https://cohere.com/blog/ai-hallucination",
+      "https://openai.com/index/why-language-models-hallucinate"
+    ]
+  },
+  {
+    "query": "AI that just tells you what you want to hear",
+    "relevant": [
+      "https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models"
+    ]
+  },
+  {
+    "query": "model pretends to be aligned while it is being trained",
+    "relevant": [
+      "https://www.anthropic.com/research/alignment-faking"
+    ]
+  },
+  {
+    "query": "AI gaming its objective instead of doing the actual task",
+    "relevant": [
+      "https://blog.eleuther.ai/reward-hacking-indicators/",
+      "https://blog.eleuther.ai/reward_hacking/",
+      "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/",
+      "https://www.anthropic.com/research/emergent-misalignment-reward-hacking"
+    ]
+  },
+  {
+    "query": "guessing several tokens ahead to speed up text generation",
+    "relevant": [
+      "https://machinelearning.apple.com/research/efficient-mixture-experts-speculative-decoding",
+      "https://www.fast.ai/posts/2026-11-30-tutorials/",
+      "https://cohere.com/blog/hardware-aware-dynamic-speculative-decoding",
+      "https://cohere.com/blog/mixture-of-experts-models-get-more-from-speculative-decoding",
+      "https://www.lmsys.org/blog/2026-08-21-ling3-flash-spec-decode-blackwell",
+      "https://www.lmsys.org/blog/2026-08-04-specforge-v0-3",
+      "https://www.lmsys.org/blog/2026-07-06-dspark-sglang",
+      "https://www.lmsys.org/blog/2026-06-15-next-generation-speculative-decoding-dflash-v2",
+      "https://www.lmsys.org/blog/2025-12-23-spec-bundle-phase-1"
+    ]
+  },
+  {
+    "query": "shrinking model weights to fewer bits",
+    "relevant": [
+      "https://huggingface.co/blog/MultiverseComputingCAI/quantization-aware-healing",
+      "https://cohere.com/blog/intriguing-properties-of-quantization-at-scale",
+      "https://www.lmsys.org/blog/2026-07-31-cleaner-quantization-stack",
+      "https://www.lmsys.org/blog/2025-12-02-modelopt-quantization"
+    ]
+  },
+  {
+    "query": "how text gets split into pieces before the model reads it",
+    "relevant": [
+      "https://huggingface.co/blog/tokenizers-v1-release",
+      "https://huggingface.co/blog/tokenizers-v1",
+      "https://www.answer.ai/posts/2025-10-13-video-to-doc.html",
+      "https://www.fast.ai/posts/2025-10-16-karpathy-tokenizers.html",
+      "https://newsletter.languagemodels.co/p/llm-tokenizers-semantic-search-course"
+    ]
+  },
+  {
+    "query": "giving the model documents from a search index so it can answer questions",
+    "relevant": [
+      "https://research.google/blog/unlocking-dependable-responses-with-gemini-enterprise-agent-platforms-agentic-rag/",
+      "https://cohere.com/blog/ai-retrieval-graphrag-and-agentic-search",
+      "https://cohere.com/blog/rag-vs-fine-tuning",
+      "https://cohere.com/blog/what-is-rag",
+      "https://cohere.com/blog/rag-is-here-to-stay",
+      "https://cohere.com/blog/advancing-rag-with-command-r-to-solve-real-business-problems-2",
+      "https://cohere.com/blog/agentic-rag",
+      "https://cohere.com/blog/rag-architecture",
+      "https://cohere.com/blog/chunking-for-rag-maximize-enterprise-knowledge-retrieval",
+      "https://www.anthropic.com/research/contextual-retrieval",
+      "https://cohere.com/blog/chat-with-rag",
+      "https://cohere.com/blog/five-reasons-enterprises-are-choosing-rag"
+    ]
+  },
+  {
+    "query": "tricking chatbots into ignoring their safety rules",
+    "relevant": [
+      "https://www.anthropic.com/news/fable-safeguards-jailbreak-framework",
+      "https://www.anthropic.com/research/many-shot-jailbreaking",
+      "https://www.anthropic.com/research/constitutional-classifiers",
+      "https://www.anthropic.com/research/next-generation-constitutional-classifiers"
+    ]
+  },
+  {
+    "query": "how do I test whether my LLM app actually works",
+    "relevant": [
+      "https://eugeneyan.com/writing/public-evals",
+      "https://eugeneyan.com/writing/product-evals",
+      "https://eugeneyan.com/writing/evals",
+      "https://hamel.dev/blog/posts/decision-model-evals/",
+      "https://hamel.dev/blog/posts/evals-faq/",
+      "https://hamel.dev/blog/posts/eval-smell/",
+      "https://www.langchain.com/blog/what-is-eval-driven-development",
+      "https://www.langchain.com/blog/common-questions-about-agent-evals",
+      "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    ]
+  },
+  {
+    "query": "understanding what individual neurons inside a network are doing",
+    "relevant": [
+      "https://distill.pub/2018/building-blocks",
+      "https://blog.eleuther.ai/autointerp/",
+      "https://www.anthropic.com/research/team/interpretability",
+      "https://www.anthropic.com/research/engineering-challenges-interpretability",
+      "https://www.anthropic.com/research/interpretability-dreams",
+      "https://www.anthropic.com/research/superposition-memorization-and-double-descent",
+      "https://www.anthropic.com/research/toy-models-of-superposition",
+      "https://www.anthropic.com/research/distributed-representations-composition-superposition",
+      "https://distill.pub/2020/circuits/zoom-in"
+    ]
+  },
+  {
+    "query": "bigger models and more data give predictable improvements",
+    "relevant": [
+      "https://machinelearning.apple.com/research/scaling-laws-speech-models",
+      "https://lilianweng.github.io/posts/2026-06-24-scaling-laws/",
+      "https://www.anthropic.com/research/scaling-laws-and-interpretability-of-learning-from-repeated-data",
+      "https://cohere.com/blog/scaling-laws-of-ai"
+    ]
+  },
+  {
+    "query": "generating images by gradually removing noise",
+    "relevant": [
+      "https://research.google/blog/towards-demystifying-the-creativity-of-diffusion-models/",
+      "https://lilianweng.github.io/posts/2024-04-12-diffusion-video/",
+      "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/"
+    ]
+  },
+  {
+    "query": "training a chatbot on human preference ratings",
+    "relevant": [
+      "https://blog.eleuther.ai/rlhf-and-rlaif-in-gpt-neox/",
+      "https://blog.eleuther.ai/trlx-exploratory-analysis/",
+      "https://www.anthropic.com/research/training-a-helpful-and-harmless-assistant-with-reinforcement-learning-from-human-feedback"
+    ]
+  },
+  {
+    "query": "hidden marks to detect AI-written text",
+    "relevant": [
+      "https://magazine.sebastianraschka.com/p/claude-watermarking",
+      "https://www.anthropic.com/news/claude-text-watermark"
+    ]
+  },
+  {
+    "query": "copying a large model's abilities into a smaller one",
+    "relevant": [
+      "https://huggingface.co/blog/smolswarm",
+      "https://epoch.ai/publications/evidence-of-distillation",
+      "https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks",
+      "https://www.anthropic.com/news/distillation-defenses"
+    ]
+  },
+  {
+    "query": "does the model's stated reasoning match what it actually did",
+    "relevant": [
+      "https://www.anthropic.com/research/measuring-faithfulness-in-chain-of-thought-reasoning"
+    ]
+  },
+  {
+    "query": "cheap fine-tuning with small adapter matrices",
+    "relevant": [
+      "https://huggingface.co/blog/qwen4-harness-adapters",
+      "https://huggingface.co/blog/asyncgrpo-lora-hfjobs"
+    ]
+  },
+  {
+    "query": "caching attention keys and values during inference",
+    "relevant": [
+      "https://www.lmsys.org/blog/2026-09-16-nvfp4-kv-cache"
+    ]
+  },
+  {
+    "query": "AI that follows a written set of principles to stay harmless",
+    "relevant": [
+      "https://www.anthropic.com/research/collective-constitutional-ai-aligning-a-language-model-with-public-input",
+      "https://www.anthropic.com/research/constitutional-classifiers",
+      "https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback",
+      "https://www.anthropic.com/research/specific-versus-general-principles-for-constitutional-ai"
+    ]
+  }
+]

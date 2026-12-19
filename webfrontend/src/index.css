@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  font-family: "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #313338;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1a1b1e transparent;
+}

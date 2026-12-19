@@ -1,0 +1,31 @@
+-- Hand-picked topics (T7.6). description is matched by meaning; keywords use web search syntax ("or", quotes).
+-- Re-running updates existing topics, so this file is the place to edit them.
+INSERT INTO topics (slug, name, description, keywords, position) VALUES
+('agents', 'Agents & tool use', 'AI agents that plan, call tools and APIs, use computers and complete multi-step tasks on their own.', 'agent or agents or agentic or "tool use"', 1),
+('evals', 'Evals & benchmarks', 'Evaluating language models and AI applications: benchmarks, test sets, LLM-as-judge and measuring quality.', 'eval or evals or evaluation or benchmark', 2),
+('hallucination', 'Hallucination & factuality', 'Why language models make things up, state false facts with confidence, and how to detect or reduce hallucinations.', 'hallucination or hallucinate or factuality', 3),
+('rag', 'Retrieval & RAG', 'Retrieval-augmented generation: giving models documents from search, embeddings, vector databases, chunking and reranking.', 'rag or retrieval or rerank or embeddings', 4),
+('reasoning', 'Reasoning', 'Reasoning models, chain of thought, thinking before answering, math and logic problem solving by language models.', 'reasoning or "chain of thought" or "chain-of-thought"', 5),
+('inference', 'Inference & serving', 'Making model inference faster and cheaper: serving systems, batching, KV cache, speculative decoding and latency.', 'inference or serving or "speculative decoding" or "kv cache"', 6),
+('quantization', 'Quantization & compression', 'Shrinking models with quantization to fewer bits, pruning, distillation into smaller models and efficient deployment.', 'quantization or quantized or distillation or pruning', 7),
+('fine-tuning', 'Fine-tuning', 'Fine-tuning pretrained models on new data, parameter-efficient methods like LoRA and adapters, instruction tuning.', '"fine-tuning" or finetuning or "fine-tune" or lora', 8),
+('rlhf', 'RLHF & post-training', 'Reinforcement learning from human feedback, preference optimization like DPO, reward models and post-training of language models.', 'rlhf or dpo or "reward model" or "preference optimization" or "post-training"', 9),
+('interpretability', 'Interpretability', 'Understanding what happens inside neural networks: features, circuits, neurons, sparse autoencoders and mechanistic interpretability.', 'interpretability or interpretable or circuits or "sparse autoencoder"', 10),
+('safety', 'Alignment & safety', 'AI alignment and safety: making models honest and harmless, misalignment, deception, oversight and catastrophic risk.', 'alignment or safety or misalignment or deception', 11),
+('jailbreaks', 'Jailbreaks & red teaming', 'Attacks on language models: jailbreaks, prompt injection, red teaming and defenses that keep models within their rules.', 'jailbreak or "prompt injection" or "red teaming" or adversarial', 12),
+('scaling', 'Scaling & pretraining', 'Scaling laws, pretraining large models on more data and compute, and how model capabilities grow with scale.', '"scaling laws" or "scaling law" or pretraining or "pre-training"', 13),
+('data', 'Training data', 'Datasets for training models: data curation, filtering, synthetic data generation and data quality.', 'dataset or "synthetic data" or "training data" or "data curation"', 14),
+('moe', 'Mixture of experts', 'Mixture-of-experts models that route each token to a few expert networks, sparse models and expert routing.', '"mixture of experts" or "mixture-of-experts" or moe', 15),
+('long-context', 'Long context & memory', 'Long context windows, attention over long documents, and giving models memory across conversations.', '"long context" or "long-context" or "context window" or memory', 16),
+('tokenization', 'Tokenization', 'Tokenizers: how text is split into tokens, byte-pair encoding, vocabularies and their effect on models.', 'tokenizer or tokenizers or tokenization or bpe', 17),
+('multimodal', 'Vision & multimodal', 'Models that understand images and video together with text: vision-language models and multimodal understanding.', 'multimodal or vision or "vision-language" or video', 18),
+('diffusion', 'Diffusion & image generation', 'Generating images and video with diffusion models, flow matching and text-to-image systems.', 'diffusion or "image generation" or "text-to-image" or "flow matching"', 19),
+('speech', 'Speech & audio', 'Speech recognition, text to speech, voice assistants and audio models.', 'speech or audio or voice or asr', 20),
+('coding', 'AI for code', 'Language models that write and fix code, coding agents, code completion and software engineering benchmarks.', 'code or coding or programming or "software engineering"', 21),
+('robotics', 'Robotics', 'Robots and embodied AI: robot learning, manipulation, grasping, locomotion and world models for physical tasks.', 'robot or robots or robotics or embodied', 22),
+('science', 'AI for science', 'AI applied to science and math: biology, protein structure, chemistry, weather, theorem proving and discovery.', 'biology or protein or chemistry or "drug discovery" or theorem', 23),
+('open-models', 'Open models', 'Releases of open-weight language models, their architecture, training details and how they compare.', '"open-weight" or "open weights" or "open source model" or "open model"', 24),
+('hardware', 'Hardware & GPUs', 'GPUs, accelerators and kernels for AI: CUDA, chips, clusters and making training and inference efficient on hardware.', 'gpu or gpus or cuda or kernel or accelerator', 25),
+('society', 'Policy & society', 'How AI affects society: policy and regulation, economics, jobs, education and public use of AI.', 'policy or regulation or economy or jobs or society', 26)
+ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
+    keywords = EXCLUDED.keywords, position = EXCLUDED.position;

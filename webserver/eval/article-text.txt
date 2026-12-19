@@ -1,0 +1,22 @@
+10  why models make things up
+ -  AI that just tells you what you want to hear  (top: Speak is personalizing language learning with AI)
+ 1  model pretends to be aligned while it is being trained
+ 8  AI gaming its objective instead of doing the actual task
+ 4  guessing several tokens ahead to speed up text generation
+ 3  shrinking model weights to fewer bits
+ 3  how text gets split into pieces before the model reads it
+ -  giving the model documents from a search index so it can answer questions  (top: Mailbag: How to Bootstrap Labels for Relevant Docs in Search)
+ -  tricking chatbots into ignoring their safety rules  (top: ToxicChat: A Benchmark for Content Moderation in Real-world User-AI Interactions)
+ -  how do I test whether my LLM app actually works  (top: Prompt versioning and regression testing for LLM apps with W&B Weave)
+ 5  understanding what individual neurons inside a network are doing
+ 6  bigger models and more data give predictable improvements
+ 5  generating images by gradually removing noise
+ 7  training a chatbot on human preference ratings
+ -  hidden marks to detect AI-written text  (top: New AI classifier for indicating AI-written text)
+ -  copying a large model's abilities into a smaller one  (top: To adapt an AI model to a small device, keep its training notes concise)
+ 2  does the model's stated reasoning match what it actually did
+ 6  cheap fine-tuning with small adapter matrices
+ 5  caching attention keys and values during inference
+ 1  AI that follows a written set of principles to stay harmless
+
+found in top 10: 14/20   MRR: 0.236

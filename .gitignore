@@ -170,3 +170,14 @@ cython_debug/
 sources/
 resources/
 latestResources/
+.venv-torch/
+
+# AI-Book apps
+node_modules/
+dist/
+.expo/
+web-build/
+*.tsbuildinfo
+!webfrontend/**/*.json
+!webserver/**/*.json
+!mobile/**/*.json

@@ -1,0 +1,106 @@
+digraph tasks {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fillcolor=white];
+
+  T0 [label="T0: AI-Book"];
+
+  T1 [label="T1: v1 static pipeline", fillcolor="#b7e4c7"];
+
+  T2 [label="T2: Storage & data model"];
+  T2_1 [label="T2.1: Postgres + pgvector", fillcolor="#b7e4c7"];
+  T2_2 [label="T2.2: Schema (sources, posts)", fillcolor="#b7e4c7"];
+  T2_3 [label="T2.3: Credentials to env vars"];
+
+  T3 [label="T3: Sustainable ingestion"];
+  T3_1 [label="T3.1: Feed fetcher", fillcolor="#b7e4c7"];
+  T3_2 [label="T3.2: Sitemap ingester (no-feed blogs)", fillcolor="#b7e4c7"];
+  T3_3 [label="T3.3: Scheduler + backoff", fillcolor="#b7e4c7"];
+  T3_4 [label="T3.4: Normalize posts", fillcolor="#b7e4c7"];
+  T3_5 [label="T3.5: Seed v1 blogs", fillcolor="#b7e4c7"];
+  T3_6 [label="T3.6: Source icons", fillcolor="#b7e4c7"];
+  T3_7 [label="T3.7: Archive backfill"];
+  T3_8 [label="T3.8: Curate more blogs", fillcolor="#b7e4c7"];
+  T3_9 [label="T3.9: Meta descriptions", fillcolor="#b7e4c7"];
+
+  T4 [label="T4: Blog accounts & submission", fillcolor="#b7e4c7"];
+  T4_1 [label="T4.1: Account = blog source", fillcolor="#b7e4c7"];
+  T4_2 [label="T4.2: Submit feed URL", fillcolor="#b7e4c7"];
+  T4_3 [label="T4.3: Ownership verification", fillcolor="#b7e4c7"];
+  T4_4 [label="T4.4: Moderation queue", fillcolor="#b7e4c7"];
+
+  T5 [label="T5: Public API (HN style)"];
+  T5_1 [label="T5.1: /v0 endpoints", fillcolor="#b7e4c7"];
+  T5_2 [label="T5.2: Cursors + updates feed", fillcolor="#b7e4c7"];
+  T5_3 [label="T5.3: Rate limit + cache"];
+  T5_4 [label="T5.4: API docs"];
+
+  T6 [label="T6: Discord-style web UI"];
+  T6_1 [label="T6.1: Server rail (blogs)", fillcolor="#b7e4c7"];
+  T6_2 [label="T6.2: Channel panel (posts)", fillcolor="#b7e4c7"];
+  T6_3 [label="T6.3: Reader pane (summary card)", fillcolor="#b7e4c7"];
+  T6_5 [label="T6.5: Reader view / sandboxed embed"];
+  T6_6 [label="T6.6: Rail sections", fillcolor="#b7e4c7"];
+  T6_7 [label="T6.7: Top nav bar", fillcolor="#b7e4c7"];
+  T6_8 [label="T6.8: URLs + topics sidebar", fillcolor="#b7e4c7"];
+  T6_9 [label="T6.9: Search in nav bar", fillcolor="#b7e4c7"];
+  T6_10 [label="T6.10: Topic tags on posts", fillcolor="#dddddd", style="rounded,filled,dashed"];
+  T6_4 [label="T6.4: Follows + unread (device)"];
+
+  T7 [label="T7: Semantic search"];
+  T7_1 [label="T7.1: Embedding pipeline", fillcolor="#b7e4c7"];
+  T7_2 [label="T7.2: Search endpoint", fillcolor="#b7e4c7"];
+  T7_3 [label="T7.3: Search UI", fillcolor="#b7e4c7"];
+  T7_4 [label="T7.4: Search quality"];
+  T7_5 [label="T7.5: Related posts", fillcolor="#b7e4c7"];
+  T7_6 [label="T7.6: Topic pages", fillcolor="#b7e4c7"];
+  T7_7 [label="T7.7: Embedding backends"];
+  T7_7_1 [label="T7.7.1: Local GPU", fillcolor="#dddddd", style="rounded,filled,dashed"];
+  T7_7_2 [label="T7.7.2: Hosted embedding API (prod)"];
+  T7_7_3 [label="T7.7.3: Local GPU via PyTorch", fillcolor="#b7e4c7"];
+
+  T8 [label="T8: Notifications"];
+  T8_1 [label="T8.1: Web push per device"];
+  T8_2 [label="T8.2: Webhooks / RSS out"];
+
+  T9 [label="T9: Reader accounts (later)"];
+  T9_1 [label="T9.1: Sign-in + synced follows"];
+  T9_2 [label="T9.2: Bookmarks"];
+  T9_3 [label="T9.3: Recommendations"];
+  T9_4 [label="T9.4: Email digest"];
+
+  T10 [label="T10: Mobile app"];
+  T10_1 [label="T10.1: Expo", fillcolor="#b7e4c7"];
+  T10_2 [label="T10.2: Mobile Discord-style UI", fillcolor="#b7e4c7"];
+  T10_3 [label="T10.3: Mobile push"];
+  T10_4 [label="T10.4: Shared API client"];
+  T10_5 [label="T10.5: Global search bar", fillcolor="#b7e4c7"];
+  T10_6 [label="T10.6: Descriptions + settings", fillcolor="#b7e4c7"];
+  T10_7 [label="T10.7: Bottom tab bar", fillcolor="#b7e4c7"];
+
+  T11 [label="T11: Hosting & deployment"];
+
+  T0 -> T11; T0 -> T1; T0 -> T2; T0 -> T3; T0 -> T4; T0 -> T5; T0 -> T6; T0 -> T7; T0 -> T8; T0 -> T9; T0 -> T10;
+  T2 -> T2_1; T2 -> T2_2; T2 -> T2_3;
+  T3 -> T3_1; T3 -> T3_2; T3 -> T3_3; T3 -> T3_4; T3 -> T3_5; T3 -> T3_6; T3 -> T3_7; T3 -> T3_8; T3 -> T3_9;
+  T4 -> T4_1; T4 -> T4_2; T4 -> T4_3; T4 -> T4_4;
+  T5 -> T5_1; T5 -> T5_2; T5 -> T5_3; T5 -> T5_4;
+  T6 -> T6_1; T6 -> T6_2; T6 -> T6_3; T6 -> T6_4; T6 -> T6_5; T6 -> T6_6; T6 -> T6_7; T6 -> T6_8; T6 -> T6_9; T6 -> T6_10;
+  T7 -> T7_1; T7 -> T7_2; T7 -> T7_3; T7 -> T7_4; T7 -> T7_5; T7 -> T7_6; T7 -> T7_7; T7_7 -> T7_7_1; T7_7 -> T7_7_2; T7_7 -> T7_7_3; T7_4 -> T7_7_2 [style=dashed]; T7_7_2 -> T11 [style=dashed]; T7_4 -> T7_5 [style=dashed]; T7_4 -> T7_6 [style=dashed];
+  T8 -> T8_1; T8 -> T8_2;
+  T9 -> T9_1; T9 -> T9_2; T9 -> T9_3; T9 -> T9_4;
+  T10 -> T10_1; T10 -> T10_2; T10 -> T10_3; T10 -> T10_4; T10 -> T10_5; T10 -> T10_6; T10 -> T10_7; T3_9 -> T10_6 [style=dashed];
+
+  edge [style=dashed, color="#888888"];
+  T2_1 -> T2_2;
+  T2_2 -> T3; T2_2 -> T4; T2_2 -> T5;
+  T3_4 -> T7_1;
+  T3_1 -> T3_5;
+  T5_1 -> T6; T5_1 -> T10_2;
+  T4_3 -> T6_5;
+  T6_4 -> T9_1;
+  T7_1 -> T9_3; T9_2 -> T9_3;
+  T8_1 -> T10_3;
+  T3_3 -> T11;
+  T3_6 -> T6_1;
+  T3_1 -> T3_7; T3_2 -> T3_7;
+}

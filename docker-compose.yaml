@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: aibook_postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-aibook}
+      - POSTGRES_USER=${POSTGRES_USER:-aibook}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-aibook}
+
+  mongodb:
+    image: mongo
+    container_name: mongodb_container
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=mongouser
+      - MONGO_INITDB_ROOT_PASSWORD=secretpassword
+  
+  mongo-express:
+    image: mongo-express
+    container_name: mongo_express_container
+    restart: always
+    ports:
+      - "9011:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_MONGODB_AUTH_USERNAME=mongouser
+      - ME_CONFIG_MONGODB_AUTH_PASSWORD=secretpassword
+      - ME_CONFIG_BASICAUTH_USERNAME=expressuser
+      - ME_CONFIG_BASICAUTH_PASSWORD=expresspassword
+    depends_on:
+      - mongodb
+
+volumes:
+  postgres_data:
+  mongodb_data:
