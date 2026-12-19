@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
@@ -167,6 +169,30 @@ test("submission states follow the worker's results", async () => {
   assert.equal((await get("/sources/sub-test-two")).status, 200);
 });
 
+test("only a verified owner can switch embeddings, and switching off deletes the vectors", async () => {
+  const { body } = await post("/submissions", { url: "https://sub-test-five.example/", handle: "sub-test-five", name: "Five" });
+  assert.deepEqual(body.embeddings, { allowed: null, on: false });
+  assert.equal((await post(`/submissions/${body.id}/embeddings`, { allowed: true })).status, 403);
+  assert.equal((await post(`/submissions/${body.id}/embeddings`, { allowed: "yes" })).status, 400);
+  assert.equal((await post("/submissions/00000000-0000-0000-0000-000000000000/embeddings", { allowed: true })).status, 404);
+
+  const { rows } = await db.query("UPDATE sources SET verified_at = now() WHERE submission_id = $1 RETURNING id", [body.id]);
+  await db.query(
+    `INSERT INTO posts (source_id, url, title, embedding, body_text, page_checked_at)
+     VALUES ($1, 'https://sub-test-five.example/p', 'P', array_fill(0.1, ARRAY[384])::vector, 'words', now())`,
+    [rows[0].id],
+  );
+  const on = await post(`/submissions/${body.id}/embeddings`, { allowed: true });
+  assert.deepEqual(on.body.embeddings, { allowed: true, on: true });
+  const queued = await db.query("SELECT page_checked_at IS NULL AS reread FROM posts WHERE source_id = $1", [rows[0].id]);
+  assert.equal(queued.rows[0].reread, true);
+
+  const off = await post(`/submissions/${body.id}/embeddings`, { allowed: false });
+  assert.deepEqual(off.body.embeddings, { allowed: false, on: false });
+  const cleared = await db.query("SELECT embedding IS NULL AS no_vector, body_text FROM posts WHERE source_id = $1", [rows[0].id]);
+  assert.deepEqual(cleared.rows[0], { no_vector: true, body_text: null });
+});
+
 test("rejects invalid and duplicate submissions", async () => {
   const valid = { url: "https://sub-test-three.example/", handle: "sub-test-three", name: "Three" };
   assert.equal((await post("/submissions", { ...valid, url: "javascript:alert(1)" })).status, 400);
@@ -268,15 +294,14 @@ test("search validates its input", async () => {
 });
 
 test("the API embeds text exactly like the Python worker", async (t) => {
-  const { rows } = await db.query(
-    "SELECT title, summary, body_text, embedding::text AS embedding FROM posts WHERE embedding IS NOT NULL AND url NOT LIKE 'https://api-test.example/%' LIMIT 1",
-  );
-  if (!rows[0]) return t.skip("no post embedded by the worker yet");
-  const stored = JSON.parse(rows[0].embedding);
-  // Same text as post_text() in ingest/embed.py.
-  const { title, summary, body_text } = rows[0];
-  const ours = await embed([title, summary, body_text].filter(Boolean).join("\n"));
-  const cosine = ours.reduce((sum, value, i) => sum + value * stored[i], 0);
+  // Stored posts keep no article text (T13.5), so both sides embed the same sentence directly.
+  const python = new URL("../../venv/bin/python", import.meta.url).pathname;
+  if (!existsSync(python)) return t.skip("no Python venv");
+  const text = "Teaching robots to grasp objects with reinforcement learning";
+  const script = "import json, sys; from ingest.embed import embed_texts; print(json.dumps(embed_texts([sys.argv[1]])[0]))";
+  const theirs = JSON.parse(execFileSync(python, ["-c", script, text], { cwd: new URL("../..", import.meta.url).pathname }));
+  const ours = await embed(text);
+  const cosine = ours.reduce((sum, value, i) => sum + value * theirs[i], 0);
   assert.ok(cosine > 0.99, `cosine ${cosine}`);
 });
 

@@ -46,7 +46,7 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T6.12: Real paths instead of # URLs: `/`, `/sources/<handle>`, `/topics/<slug>`, each optionally `/posts/<id>`; `/submit`. Links stay plain `<a href>`, clicks are handled in the page. Reserved handles dropped (the /sources/ prefix avoids collisions). Hosting must serve index.html for unknown paths (T11) — done
   - [ ] T6.10: Topic tags on posts — dropped (reason: posts belong to their blogs; no custom tags on them)
   - [ ] T6.5: In-app reading: sanitized reader view for opted-in blogs, sandboxed embed where allowed — todo
-- [ ] T7: Knowledge base and semantic search — todo (T7.4.4, T7.7.2 left) → [T7-search.md](T7-search.md)
+- [ ] T7: Knowledge base and semantic search — todo (T7.4.4, T7.7.2 left; limited to opted-in blogs by T13) → [T7-search.md](T7-search.md)
   - [x] T7.1: Embedding pipeline (local bge-small, worker) — done
   - [x] T7.2: Search endpoint `/v0/search` (vector + keyword, RRF) — done
   - [x] T7.3: Search UI — done
@@ -78,6 +78,14 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
   - [x] T10.13: App name and icon: title and home-screen name "AI Book" (no dash); an icon (the app itself: a rail of blog icons beside a page of posts, with an AI sparkle, on blurple), drawn by `mobile/scripts/make_icons.py rail` into every icon file Expo uses (iOS, Android adaptive + monochrome, favicon) — done
 - [ ] T11: Hosting and deployment (Postgres, ingest worker, API) — todo. The worker must run under a supervisor that restarts it. Once the worker is hosted, T1 (v1 pipeline) is retired.
 - [x] T12: Docs (`docs/`): the platform idea, how readers and blog owners/labs contribute, and the rules for processing posts and building embeddings for semantic search — done
+- [ ] T13: Responsible collection and consent before launch — active → [T13-launch.md](T13-launch.md)
+  - [x] T13.1: Embedding consent: on by default for labs; individual, academic and other blogs need their verified owner's approval — done
+  - [ ] T13.2: Keyword search by default; meaning-based ranking only for opted-in blogs — todo
+  - [ ] T13.3: Related posts and topics without embeddings — todo (keyword-based)
+  - [ ] T13.4: Respect robots.txt and each blog's terms — todo
+  - [x] T13.5: Keep no article text (vector only) — done
+  - [ ] T13.6: About page: not affiliated, how posts are shown, takedown contact — todo
+  - [ ] T13.7: Moderator view of broken blogs — todo
 
 ## Decisions log
 - 2026-12-19 T0: direction changes from "scrape a fixed list of blogs" to "a platform authors submit to". Scraping can't be kept up across many sites, so feeds plus submissions become the main source of posts.
@@ -123,6 +131,8 @@ An open home for AI/ML blogs, like GitHub for AI writing: authors submit their b
 - 2026-12-19 T10.11: the swipe uses React Native's own PanResponder and LayoutAnimation, not a gesture library, so it runs in Expo Go without a development build. It only claims clearly horizontal moves, so the rail's vertical scrolling keeps working.
 - 2026-12-19 T10.13: the app icon is drawn by a script instead of a hand-made image file, so it can be re-rendered at any size and tweaked in code. The app keeps its top bar; only the dash goes from the title.
 - 2026-12-19 T10.13: the first icon (open book with sparkles) read as a generic book icon. Three concepts were rendered side by side (`make_icons.py --preview <dir>`): nodes, feed and rail. Rail was chosen because it mirrors the app's own layout and stays clear at home-screen size. The other two stay in the script as alternatives.
+- 2026-12-19 T13: launch with keyword search only; embeddings only for blogs whose verified owner explicitly allows it, so authors decide whether their writing is used for AI features. T7's semantic search, related posts and topics are kept but limited to opted-in blogs (T13.3: keyword-based related posts and topics for every blog). T13 must finish before public hosting (T11).
+- 2026-12-19 T13.1: semantic search stays on for lab blogs by default; individual and academic blogs (and, for now, every other category) need the owner's explicit approval. Owners' decisions override the default either way.
 
 ## Current focus
-Nothing active. Open: T7.4.4 re-ranker (paused), T6.4 follows/unread, T8 notifications, T9 reader accounts, T5.3/T5.4 API hardening and docs, T10.3/T10.4, T11 hosting.
+T13.1 and T13.5 done. Next: T13.2 keyword search for non-lab blogs and T13.3 keyword-based related posts and topics.

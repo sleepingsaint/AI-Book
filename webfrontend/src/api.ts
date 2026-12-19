@@ -40,6 +40,7 @@ export interface Submission {
   review_note: string | null;
   preview: { title: string; url: string; published_at: string | null }[];
   verification: { verified: boolean; checking: boolean; error: string | null; meta_tag: string; file_url: string; token: string };
+  embeddings: { allowed: boolean | null; on: boolean };
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -58,6 +59,9 @@ export const createSubmission = (fields: { url: string; handle: string; name: st
   post<Submission>("/submissions", fields);
 
 export const fetchSubmission = (id: string) => get<Submission>(`/submissions/${encodeURIComponent(id)}`);
+
+export const setEmbeddings = (id: string, allowed: boolean) =>
+  post<Submission>(`/submissions/${encodeURIComponent(id)}/embeddings`, { allowed });
 
 export const checkSubmission = (id: string) => post<Submission>(`/submissions/${encodeURIComponent(id)}/check`, {});
 

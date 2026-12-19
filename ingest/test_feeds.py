@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 
 import feedparser
@@ -6,6 +7,7 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 
+from ingest.embed import embed_posts
 from ingest.feeds import (DATABASE_URL, MAX_FAILURES, check_submissions, discover_feed, drop_repeated_summaries, enrich_posts, find_icon, visit_all_pages, feed_links,
                           fetch_feed, process_pages, process_source, reject_private_hosts, retry_delay, to_post)
 
@@ -201,6 +203,7 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(post, {"summary": "What the post is about.", "image_url": "https://blog.example/q.png", "needs_embedding": True})
 
     def test_enrich_reads_article_text_for_posts_with_image_and_summary(self):
+        self.conn.execute("UPDATE sources SET embeddings_allowed = true WHERE id = %s", (self.source_id,))
         self.conn.execute(
             """INSERT INTO posts (source_id, url, title, summary, image_url, embedding, published_at)
                VALUES (%s, 'https://blog.example/b', 'B', 'Feed summary', 'https://blog.example/b.png',
@@ -217,6 +220,37 @@ class ScheduleTest(unittest.TestCase):
         self.assertTrue(post["body_text"].startswith("The full argument of the post"))
         self.assertTrue(post["needs_embedding"])
 
+    def test_enrich_keeps_no_article_text_without_consent(self):
+        self.conn.execute(
+            """INSERT INTO posts (source_id, url, title, summary, image_url, published_at)
+               VALUES (%s, 'https://blog.example/n', 'N', 'Feed summary', 'https://blog.example/n.png', now() + interval '1 hour')""",
+            (self.source_id,),
+        )
+        page = "<article><p>" + "The full argument of the post, in its own words. " * 10 + "</p></article>"
+        client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, html=page)))
+        enrich_posts(self.conn, client, limit=1)
+        post = self.conn.execute("SELECT body_text, page_checked_at FROM posts WHERE url = 'https://blog.example/n'").fetchone()
+        self.assertIsNone(post["body_text"])
+        self.assertIsNotNone(post["page_checked_at"])
+
+    def test_embed_only_consenting_blogs_and_drop_article_text(self):
+        other = self.conn.execute(
+            """INSERT INTO sources (handle, name, site_url, feed_url, status, category)
+               VALUES ('schedule-test-lab', 'Lab', 'https://lab.example/', 'https://lab.example/feed', 'active', 'lab') RETURNING id"""
+        ).fetchone()["id"]
+        for source_id, url in ((self.source_id, "https://blog.example/e"), (other, "https://lab.example/e")):
+            self.conn.execute(
+                "INSERT INTO posts (source_id, url, title, body_text, published_at) VALUES (%s, %s, 'E', 'Article words', now())",
+                (source_id, url),
+            )
+        with mock.patch("ingest.embed.embed_texts", lambda texts: [[0.1] * 384 for _ in texts]):
+            embed_posts(self.conn, limit=10_000)
+        rows = {r["url"]: r for r in self.conn.execute(
+            "SELECT url, embedding IS NOT NULL AS embedded, body_text FROM posts WHERE url LIKE '%/e'").fetchall()}
+        self.assertEqual(rows["https://lab.example/e"]["embedded"], True)
+        self.assertIsNone(rows["https://lab.example/e"]["body_text"])
+        self.assertEqual(rows["https://blog.example/e"]["embedded"], False)
+
     def test_visit_all_pages_in_parallel_saves_every_page(self):
         urls = [f"https://{site}.example/p{i}" for site in ("a", "b", "c") for i in range(5)]
         for url in urls:
@@ -225,6 +259,7 @@ class ScheduleTest(unittest.TestCase):
                 (self.source_id, url),
             )
         self.conn.execute("UPDATE posts SET page_checked_at = now() WHERE NOT (url = ANY(%s))", (urls,))
+        self.conn.execute("UPDATE sources SET embeddings_allowed = true WHERE id = %s", (self.source_id,))
         page = "<article><p>" + "Words from the article itself. " * 20 + "</p></article>"
 
         def handler(request):

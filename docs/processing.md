@@ -34,18 +34,28 @@ How AI-Book collects posts, what it keeps, and how it builds the embeddings behi
 - **Generate text about a post,** such as AI summaries or tags. Posts are their authors' property.
 - **Republish article text.** See the next section.
 
-## 3. Article text (for search only)
+## 3. Consent for embeddings
 
-A title and a one-line summary often don't say what a post is really about. So the worker visits each post page once and keeps the **first 400 words** of the article:
+Embeddings (meaning-based search) are only computed for blogs that allow it:
+
+- **Labs** (category Labs) are on by default: organisations publishing for wide reach.
+- **Every other blog** (People, Academia, Engineering, News & tutorials, Other) is off until its **verified owner** switches it on from the blog's submission page.
+- An owner's choice always wins, so a lab can switch it off too. Switching off deletes the blog's vectors at once.
+
+Blogs without consent are still listed, shown and found by keyword search; nothing about them is embedded.
+
+## 4. Article text (only to compute the embedding)
+
+A title and a one-line summary often don't say what a post is really about. So for blogs that allow embeddings, the worker visits each post page once and reads the **first 400 words** of the article:
 
 - Text comes from `<article>` or `<main>` when that holds at least 50 words, else from the whole page.
 - Only paragraphs, list items, headings and quotes of at least 20 characters count. Navigation, headers, footers, forms, scripts and code blocks are skipped.
 
-This text, `body_text`, is used **only** to compute the post's embedding. The API never returns it and no screen shows it. Readers always read the post on the author's site.
+The text is used **only** to compute the post's embedding and is **deleted in the same step** that stores the vector; no copy is kept. For blogs without consent, no article text is kept at all. Readers always read the post on the author's site.
 
-## 4. Embeddings
+## 5. Embeddings
 
-Each post gets one vector that captures what it's about.
+Each post of a consenting blog gets one vector that captures what it's about.
 
 | | |
 |---|---|
@@ -55,13 +65,13 @@ Each post gets one vector that captures what it's about.
 | Where | posts: the ingest worker, in batches of 256 on CPU (or a local GPU with `EMBED_DEVICE=cuda`). Queries: the API, with the same model in JavaScript. Both produce the same vectors |
 | Storage | `posts.embedding`, a pgvector column with an HNSW index (cosine distance) |
 
-**When a post is (re-)embedded:** every worker tick embeds the posts that have no vector. When a post gains article text or its first summary, its vector is cleared so it's recomputed from the new text. When a summary is removed as a repeated tagline, the vector is cleared too.
+**When a post is (re-)embedded:** every worker tick embeds the posts of consenting blogs that have no vector. When a post gains article text or its first summary, its vector is cleared so it's recomputed. Since article text isn't kept, a later re-embed (a description removed as a repeated tagline, or a model change) works from the title and description unless the pages are read again; switching consent on reads every page of the blog again.
 
 **Changing the model** means re-embedding every post (`venv/bin/python -m ingest.feeds embed` after clearing the column), and changing the query side in `webserver/src/embed.js` to match. The topic thresholds below were read off this model's scores and must be checked again. A hosted embedding API is planned for production (task T7.7.2).
 
-## 5. Search, related posts and topics
+## 6. Search, related posts and topics
 
-**Search** (`/v0/search?q=`) combines two rankings:
+**Search** (`/v0/search?q=`) combines two rankings. Only consenting blogs' posts have vectors, so for every other blog search is by keywords alone:
 
 1. **Meaning:** the 50 posts whose vectors are closest to the query's.
 2. **Keywords:** the 50 best Postgres full-text matches on title and summary (English stemming).
@@ -77,6 +87,6 @@ The two lists are merged with reciprocal rank fusion: each post scores `1 / (60 
 
 A topic page shows its 40 closest posts, newest first. Its counts (blogs and posts) cover every match. Topics never label the posts themselves: they're pages that collect posts.
 
-## 6. Checking search quality
+## 7. Checking search quality
 
 `webserver/eval/search-cases.json` holds 20 queries with the posts they should find, written as plain questions ("why models make things up"). `cd webserver && pnpm eval` reports how many cases find a right post in the top 10, and the mean reciprocal rank. Any change to processing, embeddings or ranking should be measured with it before it ships; earlier results are kept in `webserver/eval/`.

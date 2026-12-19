@@ -124,10 +124,13 @@ def fetch_feed(client, source):
 
 def insert_post(conn, source_id, post, page_checked=False):
     return conn.execute(
+        # Article text is only kept for blogs that allow embeddings (T13.1), until the embed step has used it.
         """INSERT INTO posts (source_id, url, title, summary, image_url, published_at, body_text, page_checked_at)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, CASE WHEN %s THEN now() END) ON CONFLICT (url) DO NOTHING""",
+           SELECT %s, %s, %s, %s, %s, %s, CASE WHEN embeddings_on THEN %s END, CASE WHEN %s THEN now() END
+           FROM sources WHERE id = %s
+           ON CONFLICT (url) DO NOTHING""",
         (source_id, post["url"], post["title"], post["summary"], post["image_url"], post["published_at"],
-         post.get("body_text"), page_checked),
+         post.get("body_text"), page_checked, source_id),
     ).rowcount
 
 
@@ -210,13 +213,15 @@ def page_details(client, url):
 
 def save_page(conn, post_id, image, summary, body):
     # New text changes what the post is about, so its embedding is cleared for the embed step to redo.
+    # Article text is only kept for blogs that allow embeddings (T13.1).
     conn.execute(
-        """UPDATE posts SET image_url = COALESCE(image_url, %(image)s), summary = COALESCE(summary, %(summary)s),
-               body_text = COALESCE(%(body)s, body_text),
-               embedding = CASE WHEN %(body)s::text IS NOT NULL OR (summary IS NULL AND %(summary)s::text IS NOT NULL)
-                                THEN NULL ELSE embedding END,
+        """UPDATE posts p SET image_url = COALESCE(p.image_url, %(image)s), summary = COALESCE(p.summary, %(summary)s),
+               body_text = CASE WHEN s.embeddings_on THEN COALESCE(%(body)s, p.body_text) END,
+               embedding = CASE WHEN (s.embeddings_on AND %(body)s::text IS NOT NULL)
+                                     OR (p.summary IS NULL AND %(summary)s::text IS NOT NULL)
+                                THEN NULL ELSE p.embedding END,
                page_checked_at = now()
-           WHERE id = %(id)s""",
+           FROM sources s WHERE s.id = p.source_id AND p.id = %(id)s""",
         {"image": image, "summary": summary, "body": body, "id": post_id},
     )
 

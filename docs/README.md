@@ -19,6 +19,7 @@ AI-Book does three things a feed reader doesn't:
 
 - **Posts belong to their authors.** AI-Book shows a post's title, the summary its author published, its image and a link. Reading happens on the author's site. We don't rewrite, summarize with AI or tag posts with our own labels.
 - **The original is one click away.** Every post links to the source, and every blog links to its home page.
+- **Authors decide about AI use.** Posts are only embedded for meaning-based search when the blog allows it: labs by default, everyone else only with the owner's permission.
 - **Polite collection.** Feeds and standard page tags first, an honest User-Agent, conditional requests, and no workarounds when a site blocks bots. See [processing.md](processing.md).
 - **Open to new blogs.** Anyone can submit a blog with a feed, and owners can verify it. See [contributing.md](contributing.md).
 

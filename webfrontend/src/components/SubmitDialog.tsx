@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { BadgeCheck, Check, Copy, Loader2, X } from "lucide-react";
-import { checkSubmission, createSubmission, fetchSubmission, formatDate, safeUrl, type Submission } from "../api";
+import { checkSubmission, createSubmission, fetchSubmission, formatDate, safeUrl, setEmbeddings, type Submission } from "../api";
 
 interface Props {
   submissionId: string | null;
@@ -117,7 +117,11 @@ function SubmissionStatus({ id }: { id: string }) {
     checkSubmission(id)
       .then(setSubmission)
       .catch((e: Error) => setError(e.message));
-  const { verification } = submission;
+  const { verification, embeddings } = submission;
+  const switchEmbeddings = () =>
+    setEmbeddings(id, !embeddings.on)
+      .then(setSubmission)
+      .catch((e: Error) => setError(e.message));
 
   return (
     <div>
@@ -162,6 +166,23 @@ function SubmissionStatus({ id }: { id: string }) {
             <CopyBox text={verification.token} />
             {verification.error && <p className="mt-2 text-sm text-[#f23f43]">{verification.error}</p>}
           </>
+        )}
+      </section>
+
+      <section className="mt-6 border-t border-[#3f4147] pt-4">
+        <h3 className="font-semibold text-white">Semantic search</h3>
+        <p className="mt-1 text-sm text-[#b5bac1]">
+          With your permission, AI Book reads the start of each post to compute an embedding, so readers can find your posts by meaning, not
+          only by their words. The text is deleted once the embedding exists, and nothing is shown or shared. Without permission your posts
+          are still listed and found by keyword search.
+        </p>
+        {verification.verified ? (
+          <label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-[#dbdee1]">
+            <input type="checkbox" checked={embeddings.on} onChange={switchEmbeddings} className="h-4 w-4 accent-[#5865f2]" />
+            Allow embeddings for my posts
+          </label>
+        ) : (
+          <p className="mt-2 text-sm text-[#949ba4]">Verify ownership above to choose. Until then, your posts aren't embedded.</p>
         )}
       </section>
 

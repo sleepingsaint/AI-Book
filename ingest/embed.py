@@ -34,13 +34,16 @@ def to_pgvector(vector):
 
 
 def embed_posts(conn, client=None, limit=BATCH):
+    # Only blogs that allow embeddings (T13.1); the article text is deleted as soon as its vector is stored (T13.5).
     posts = conn.execute(
-        "SELECT id, title, summary, body_text FROM posts WHERE embedding IS NULL ORDER BY id DESC LIMIT %s", (limit,)
+        """SELECT p.id, p.title, p.summary, p.body_text FROM posts p JOIN sources s ON s.id = p.source_id
+           WHERE p.embedding IS NULL AND s.embeddings_on ORDER BY p.id DESC LIMIT %s""",
+        (limit,),
     ).fetchall()
     if not posts:
         return 0
     vectors = embed_texts([post_text(post) for post in posts])
     with conn.transaction():
         for post, vector in zip(posts, vectors):
-            conn.execute("UPDATE posts SET embedding = %s::vector WHERE id = %s", (to_pgvector(vector), post["id"]))
+            conn.execute("UPDATE posts SET embedding = %s::vector, body_text = NULL WHERE id = %s", (to_pgvector(vector), post["id"]))
     return len(posts)

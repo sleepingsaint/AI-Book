@@ -35,6 +35,10 @@ The status page shows a token. Put it on your site in **one** of two ways, then 
 
 Verification proves ownership, not quality: verified blogs still go through review. **Check again** also re-runs a failed feed check, so you can fix your feed and retry from the same link.
 
+### Choose whether your posts are embedded
+
+Once verified, the status page has an **Allow embeddings for my posts** switch. With it on, AI Book reads the first 400 words of each post to compute an embedding, so readers can find your posts by meaning; the text is deleted as soon as the embedding exists. With it off, your posts are still listed and found by keyword search, and no embedding or article text is kept. Labs are on by default and every other blog is off until its owner chooses; see [processing.md](processing.md#3-consent-for-embeddings).
+
 ### Make your blog look good on AI-Book
 
 AI-Book only uses what your feed and pages already publish, so these standard tags decide how your posts appear:
@@ -46,7 +50,7 @@ AI-Book only uses what your feed and pages already publish, so these standard ta
 | Summary | feed `<description>`/`<summary>`, else `<meta name="description">` or `og:description` | Write a real one- or two-line description. A summary shared by 3+ of your posts is treated as a site tagline and dropped |
 | Image | feed `media:` tags, else the first image in the entry, else `og:image` | Link a real image file (not a PDF) |
 | Icon | the largest icon your site serves | Provide a square `apple-touch-icon` of 180 px or more. Tiny favicons look blurry |
-| Article text | your post page's `<article>` or `<main>` | Used only for search, never shown. See [processing.md](processing.md) |
+| Article text | your post page's `<article>` or `<main>` | Only read if you allow embeddings; used to compute one vector, then deleted. See [processing.md](processing.md) |
 
 Full feeds are welcome but not needed: AI-Book never republishes your article.
 

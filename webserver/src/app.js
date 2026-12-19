@@ -277,6 +277,8 @@ export function createApp(db, { embed = embedQuery } = {}) {
         file_url: new URL("/.well-known/ai-book.txt", row.site_url).href,
         token: row.verify_token,
       },
+      // T13.1: allowed is the owner's own decision (null = none yet); on is what applies, after the category default.
+      embeddings: { allowed: row.embeddings_allowed, on: row.embeddings_on },
     };
   };
 
@@ -296,6 +298,33 @@ export function createApp(db, { embed = embedQuery } = {}) {
       if (error.code !== "23505") throw error;
       throw new HttpError(409, error.constraint === "sources_handle_key" ? "handle is taken" : "this blog is already on AI-Book");
     }
+  });
+
+  // T13.1: a verified owner decides whether the blog's posts are embedded (semantic search). Turning it on re-reads the
+  // blog's pages so their article text can be embedded; turning it off deletes the vectors and any article text.
+  app.post("/v0/submissions/:id/embeddings", async (req, res) => {
+    if (!UUID.test(req.params.id)) throw new HttpError(404, "not found");
+    const allowed = req.body?.allowed;
+    if (typeof allowed !== "boolean") throw new HttpError(400, "allowed must be true or false");
+    const { rows } = await db.query(
+      `WITH before AS (SELECT id, embeddings_on AS was_on, verified_at FROM sources WHERE submission_id = $1)
+       UPDATE sources s SET embeddings_allowed = $2 FROM before
+       WHERE s.id = before.id AND before.verified_at IS NOT NULL
+       RETURNING s.id, before.was_on, s.embeddings_on`,
+      [req.params.id, allowed],
+    );
+    if (rows.length === 0) {
+      await submission(req.params.id);
+      throw new HttpError(403, "verify that you own this blog first");
+    }
+    const { id, was_on, embeddings_on } = rows[0];
+    if (embeddings_on && !was_on) {
+      await db.query("UPDATE posts SET page_checked_at = NULL, embedding = NULL WHERE source_id = $1", [id]);
+    } else if (!embeddings_on) {
+      await db.query("UPDATE posts SET embedding = NULL, body_text = NULL WHERE source_id = $1", [id]);
+    }
+    await db.query("NOTIFY ai_book");
+    res.json(await submission(req.params.id));
   });
 
   app.get("/v0/submissions/:id", async (req, res) => {
